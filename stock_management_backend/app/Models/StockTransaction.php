@@ -1,0 +1,15 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class StockTransaction extends Model
+{
+    protected $fillable = ['product_id','type','qty','note'];
+
+    // Many-to-One: A stock transaction belongs to one product
+    public function product(){
+        return $this->belongsTo(Product::class);
+    }
+}

@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Management — មគ្គុទ្ទេសក៍រៀនធ្វើគម្រោង (Laravel + PostgreSQL + Flutter)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #263449;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --warn: #fbbf24;
+      --code-bg: #0b1120;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Kantumruy Pro', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 28px;
+    }
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 1.8rem;
+      color: #fff;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .badge {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .badge.green { color: var(--accent-2); }
+    .badge.yellow { color: var(--warn); }
+
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+    }
+    .toc h2 {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+    .toc ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .toc a {
+      color: var(--text);
+      text-decoration: none;
+    }
+    .toc a:hover { color: var(--accent); text-decoration: underline; }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      margin-bottom: 24px;
+    }
+    .step-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .step-header h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: #fff;
+    }
+    .status {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .status.done { background: rgba(52, 211, 153, 0.15); color: var(--accent-2); border: 1px solid rgba(52, 211, 153, 0.4); }
+    .status.active { background: rgba(56, 189, 248, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.4); }
+    .status.pending { background: rgba(148, 163, 184, 0.15); color: var(--muted); border: 1px solid var(--border); }
+
+    h3 {
+      color: var(--accent);
+      margin-top: 20px;
+      margin-bottom: 10px;
+      font-size: 1.08rem;
+    }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--code-bg);
+      color: #7dd3fc;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.9em;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+      font-size: 0.94rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    th {
+      background: var(--surface-2);
+      color: var(--accent);
+    }
+    .note {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 4px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 0 10px 10px 0;
+      margin: 14px 0;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📘 មគ្គុទ្ទេសក៍រៀនធ្វើគម្រោង Stock Management</h1>
+      <p>កំណត់ត្រាជំហាននីមួយៗ (Step-by-Step) និងការពន្យល់កូដម្តងមួយជួរៗ សម្រាប់រៀនឡើងវិញ និងធ្វើបទបង្ហាញ។</p>
+      <div class="badges">
+        <span class="badge">Backend: Laravel (PHP)</span>
+        <span class="badge green">Database: PostgreSQL</span>
+        <span class="badge">Frontend: Flutter (stock_management)</span>
+        <span class="badge yellow">Deadline: 21/12/2026</span>
+      </div>
+    </header>
+
+    <nav class="toc">
+      <h2>🗺️ មាតិកាជំហានទាំងអស់ (Roadmap)</h2>
+      <ul>
+        <li><a href="#arch">0. រចនាសម្ព័ន្ធគម្រោង (Project Architecture)</a></li>
+        <li><a href="#step-1">ជំហានទី ១៖ រចនា Database ៣ Tables (PostgreSQL)</a></li>
+        <li><a href="#step-2">ជំហានទី ២៖ បង្កើត Laravel Backend API</a></li>
+        <li><a href="#step-3">ជំហានទី ៣៖ តេស្ត API ជាមួយ Postman</a></li>
+        <li><a href="#step-4">ជំហានទី ៤៖ ភ្ជាប់ Flutter Frontend ទៅ Laravel API</a></li>
+        <li><a href="#step-5">ជំហានទី ៥៖ រុញកូដឡើង GitHub & រៀបចំ Slide / Video</a></li>
+        <li><a href="#lesson-persistent-tabs">Flutter · របារផ្ទាំងទាំងប្រាំជាមួយ PersistentTabView</a></li>
+        <li><a href="#lesson-products-header">Products · ចំណងជើង និងចំនួនទំនិញ</a></li>
+        <li><a href="#lesson-settings-categories">Settings → Categories · បើកអេក្រង់</a></li>
+        <li><a href="#lesson-rounded-screen-body">RoundedScreenBody · ជ្រុងមូលក្នុង Settings</a></li>
+        <li><a href="#lesson-categories-list">Categories · ទាញបញ្ជីពី Laravel</a></li>
+        <li><a href="#lesson-category-search">Categories · Search តាមឈ្មោះ</a></li>
+        <li><a href="#stock-management-ui-reference">រូបយោង UI ជំនាន់ទី ២ · អេក្រង់ទាំងប្រាំបួន</a></li>
+        <li><a href="#products-movement-reference">គំរូបន្ថែម · Products និង New Movement</a></li>
+      </ul>
+    </nav>
+
+    <section id="arch" class="step-card">
+      <div class="step-header">
+        <h2>0. រចនាសម្ព័ន្ធគម្រោង (Architecture & Folders)</h2>
+        <span class="status done">រួចរាល់</span>
+      </div>
+      <p>ប្រព័ន្ធរបស់យើងបែងចែកជា ៣ ផ្នែកតភ្ជាប់គ្នា៖</p>
+      <pre>Flutter Mobile App (Frontend)  ──[HTTP / JSON]──▶  Laravel PHP (Backend API)  ──[SQL]──▶  PostgreSQL (Database)</pre>
+      <p>រចនាសម្ព័ន្ធ Folder ក្នុង Workspace៖</p>
+      <pre>stock_management/          (Folder ធំសម្រាប់ Push ឡើង GitHub)
+├── stock_management/          (Frontend: Flutter App - យក UI ចាស់មកប្រើ)
+├── stock_management_backend/  (Backend: Laravel PHP API)
+├── agents.md              (កំណត់ត្រាមេរៀនសម្រាប់ Mentor)
+└── guide.html             (ទំព័រ HTML នេះ សម្រាប់អានរៀនតាមជំហាន)</pre>
+    </section>
+
+    <section id="step-1" class="step-card">
+      <div class="step-header">
+        <h2>ជំហានទី ១៖ រចនា Database ៣ Tables (PostgreSQL)</h2>
+        <span class="status active">កំពុងសិក្សា</span>
+      </div>
+      <p>គ្រូតម្រូវឲ្យមាន ២ ឬ ៣ Tables។ យើងជ្រើសរើស ៣ Tables សម្រាប់ប្រព័ន្ធគ្រប់គ្រងស្តុក៖</p>
+
+      <h3>១. Table: <code>categories</code> (ប្រភេទទំនិញ)</h3>
+      <table>
+        <thead>
+          <tr><th>Column</th><th>Data Type</th><th>Key / Role</th><th>ពន្យល់</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>BIGSERIAL / INT</td><td><strong>PK</strong> (Primary Key)</td><td>លេខសម្គាល់ប្រភេទ (កើនស្វ័យប្រវត្តិ មិនជាន់គ្នា)</td></tr>
+          <tr><td><code>name</code></td><td>VARCHAR(255)</td><td>NOT NULL</td><td>ឈ្មោះប្រភេទទំនិញ (ឧ. ភេសជ្ជៈ, អេឡិចត្រូនិក)</td></tr>
+          <tr><td><code>created_at</code>, <code>updated_at</code></td><td>TIMESTAMP</td><td>-</td><td>ពេលវេលាបង្កើត និងកែប្រែ (Laravel បន្ថែមឲ្យស្វ័យប្រវត្តិ)</td></tr>
+        </tbody>
+      </table>
+
+      <h3>២. Table: <code>products</code> (ទំនិញ)</h3>
+      <table>
+        <thead>
+          <tr><th>Column</th><th>Data Type</th><th>Key / Role</th><th>ពន្យល់</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>BIGSERIAL / INT</td><td><strong>PK</strong></td><td>លេខសម្គាល់ទំនិញ</td></tr>
+          <tr><td><code>category_id</code></td><td>BIGINT</td><td><strong>FK</strong> → <code>categories.id</code></td><td>ភ្ជាប់ទៅប្រភេទទំនិញ</td></tr>
+          <tr><td><code>name</code></td><td>VARCHAR(255)</td><td>NOT NULL</td><td>ឈ្មោះទំនិញ (ឧ. Coca-Cola)</td></tr>
+          <tr><td><code>price</code></td><td>DECIMAL(10,2)</td><td>NOT NULL</td><td>តម្លៃទំនិញ (ឧ. 1.50)</td></tr>
+          <tr><td><code>stock</code></td><td>INTEGER</td><td>DEFAULT 0</td><td>ចំនួនស្តុកបច្ចុប្បន្ន</td></tr>
+        </tbody>
+      </table>
+
+      <h3>៣. Table: <code>stock_transactions</code> (ប្រតិបត្តិការ ទិញចូល / លក់ចេញ)</h3>
+      <table>
+        <thead>
+          <tr><th>Column</th><th>Data Type</th><th>Key / Role</th><th>ពន្យល់</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>BIGSERIAL / INT</td><td><strong>PK</strong></td><td>លេខសម្គាល់ប្រតិបត្តិការ</td></tr>
+          <tr><td><code>product_id</code></td><td>BIGINT</td><td><strong>FK</strong> → <code>products.id</code></td><td>ភ្ជាប់ទៅទំនិញណាដែលធ្វើប្រតិបត្តិការ</td></tr>
+          <tr><td><code>type</code></td><td>VARCHAR(10)</td><td><code>IN</code> ឬ <code>OUT</code></td><td><code>IN</code> = ទិញចូលបូកស្តុក, <code>OUT</code> = លក់ចេញដកស្តុក</td></tr>
+          <tr><td><code>qty</code></td><td>INTEGER</td><td>NOT NULL</td><td>ចំនួនទំនិញដែលចូល ឬចេញ</td></tr>
+          <tr><td><code>note</code></td><td>TEXT</td><td>NULLABLE</td><td>កំណត់ចំណាំ (បើមាន)</td></tr>
+        </tbody>
+      </table>
+
+      <div class="note">
+        <strong>💡 ចំណាំសម្រាប់ការធ្វើបទបង្ហាញ៖</strong><br>
+        • <strong>PK (Primary Key)</strong> = អត្តសញ្ញាណប័ណ្ណរបស់ជួរនីមួយៗ (មិនអាចស្ទួនគ្នាទេ)។<br>
+        • <strong>FK (Foreign Key)</strong> = ខ្សែភ្ជាប់ទំនាក់ទំនងរវាង Table មួយទៅ Table មួយទៀត (ឧ. ទំនិញមួយត្រូវតែមានប្រភេទរបស់វា)។
+      </div>
+
+      <h3>៤. ទំនាក់ទំនង One-to-Many (1 → N) និង Many-to-One (N → 1)</h3>
+      <p>វាគឺជាទំនាក់ទំនងតែមួយគត់ គ្រាន់តែមើលពីជ្រុងខុសគ្នា៖</p>
+
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; margin:18px 0; padding:18px; background:var(--code-bg); border:1px solid var(--border); border-radius:12px;">
+        <div style="background:var(--surface); border:2px solid var(--accent); border-radius:10px; padding:12px 16px; min-width:190px;">
+          <div style="font-weight:700; color:var(--accent); border-bottom:1px solid var(--border); padding-bottom:6px; margin-bottom:8px;">📁 categories (1)</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:0.85rem;">
+            🔑 <strong>id</strong> (PK)<br>
+            📝 name
+          </div>
+        </div>
+
+        <div style="text-align:center; color:var(--accent-2); font-weight:700; font-size:0.9rem;">
+          1 ──────▶ N<br>
+          <span style="font-size:0.75rem; color:var(--muted);">One-to-Many</span>
+        </div>
+
+        <div style="background:var(--surface); border:2px solid var(--accent-2); border-radius:10px; padding:12px 16px; min-width:210px;">
+          <div style="font-weight:700; color:var(--accent-2); border-bottom:1px solid var(--border); padding-bottom:6px; margin-bottom:8px;">📦 products (N / 1)</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:0.85rem;">
+            🔑 <strong>id</strong> (PK)<br>
+            🔗 <strong>category_id</strong> (FK)<br>
+            📝 name, price, stock
+          </div>
+        </div>
+
+        <div style="text-align:center; color:var(--warn); font-weight:700; font-size:0.9rem;">
+          1 ──────▶ N<br>
+          <span style="font-size:0.75rem; color:var(--muted);">One-to-Many</span>
+        </div>
+
+        <div style="background:var(--surface); border:2px solid var(--warn); border-radius:10px; padding:12px 16px; min-width:220px;">
+          <div style="font-weight:700; color:var(--warn); border-bottom:1px solid var(--border); padding-bottom:6px; margin-bottom:8px;">🔄 stock_transactions (N)</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:0.85rem;">
+            🔑 <strong>id</strong> (PK)<br>
+            🔗 <strong>product_id</strong> (FK)<br>
+            📝 type (IN/OUT), qty, note
+          </div>
+        </div>
+      </div>
+
+      <ul>
+        <li><code>categories</code> <strong>1 ──▶ N</strong> <code>products</code> : ប្រភេទ <strong>១</strong> មានទំនិញ <strong>ច្រើន</strong> (One-to-Many) / ទំនិញ <strong>ច្រើន</strong> នៅក្នុងប្រភេទ <strong>១</strong> (Many-to-One)។</li>
+        <li><code>products</code> <strong>1 ──▶ N</strong> <code>stock_transactions</code> : ទំនិញ <strong>១</strong> មានប្រវត្តិទិញ-លក់ <strong>ច្រើនដង</strong>។</li>
+      </ul>
+      <div class="note">
+        <strong>🔑 ច្បាប់មាសពេលបង្កើតក្នុង Database៖</strong><br>
+        ១. Table ខាង <strong>"Many (ច្រើន)"</strong> ជាអ្នកកាន់ <strong>Foreign Key (FK)</strong> (ឧ. <code>products</code> កាន់ <code>category_id</code>, <code>stock_transactions</code> កាន់ <code>product_id</code>)។<br>
+        ២. ត្រូវបង្កើត Table <strong>មេ (One)</strong> មុន Table <strong>កូន (Many)</strong> ជានិច្ច៖ <code>categories</code> → <code>products</code> → <code>stock_transactions</code>។
+      </div>
+    </section>
+
+    <section id="step-2" class="step-card">
+      <div class="step-header">
+        <h2>ជំហានទី ២៖ បង្កើត Laravel Backend API</h2>
+        <span class="status done">រួចរាល់</span>
+      </div>
+
+      <h3>២.១ បង្កើត Project Laravel ថ្មី (<code>stock_management_backend/</code>)</h3>
+      <p>បើក Terminal នៅក្នុង Folder <code>D:\Documents\Project\Flutter\stock_management</code> ហើយវាយ Command៖</p>
+      <pre>composer create-project laravel/laravel stock_management_backend</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> ហៅ <code>composer</code> ឲ្យ <code>create-project</code> ថ្មីមួយ ដោយយកគម្រូ <code>laravel/laravel</code> មកដាក់ឈ្មោះ Folder ថា <code>stock_management_backend</code>។</p>
+      <p><strong>📖 មានន័យថា៖</strong></p>
+      <ul>
+        <li><code>composer</code> : កម្មវិធីទាញយក និងគ្រប់គ្រងកញ្ចប់កូដ PHP។</li>
+        <li><code>create-project</code> : បញ្ជាឲ្យបង្កើត Project ថ្មី។</li>
+        <li><code>laravel/laravel</code> : គម្រូដើមរបស់ Laravel។</li>
+        <li><code>stock_management_backend</code> : ឈ្មោះ Folder ដែលយើងបង្កើត (នៅជាប់នឹង <code>stock_management/</code>)។</li>
+      </ul>
+      <div class="note">
+        <strong>🔍 របៀបពិនិត្យថាជោគជ័យ៖</strong> ពេល Run ចប់ អ្នកនឹងឃើញ Folder ថ្មីឈ្មោះ <code>stock_management_backend</code> ហើយ Terminal ចេញពាក្យថា <code>Application key set successfully</code>។
+      </div>
+
+      <h3>២.២ ភ្ជាប់ Laravel ទៅ PostgreSQL (កែប្រែ File <code>.env</code>)</h3>
+      <p>បើក File <code>stock_management_backend/.env</code> ត្រង់បន្ទាត់ទី ២៣–២៨ រួចលុបសញ្ញា <code>#</code> ខាងមុខចេញ និងកែដូចខាងក្រោម៖</p>
+      <pre>DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=stock_management
+DB_USERNAME=postgres
+DB_PASSWORD=your_password</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> កំណត់ឲ្យ Laravel ភ្ជាប់ Database ប្រភេទ <code>pgsql</code> នៅម៉ាស៊ីន <code>127.0.0.1</code> ច្រក <code>5432</code> ចូលទៅ Database ឈ្មោះ <code>stock_management</code> ដោយប្រើ User <code>postgres</code>។</p>
+      <ul>
+        <li><code>#</code> : សញ្ញា Comment (បិទមិនឲ្យបន្ទាត់នោះដំណើរការ)។</li>
+        <li><code>DB_CONNECTION=pgsql</code> : ប្រាប់ Laravel ឲ្យប្រើ PostgreSQL (ជំនួស <code>sqlite</code>)។</li>
+        <li><code>DB_HOST=127.0.0.1</code> : អាសយដ្ឋានម៉ាស៊ីនខ្លួនឯង (Localhost)។</li>
+        <li><code>DB_PORT=5432</code> : ច្រក (Port) ស្តង់ដាររបស់ PostgreSQL។</li>
+        <li><code>DB_DATABASE=stock_management</code> : ឈ្មោះ Database ដែលយើងបង្កើតក្នុង PostgreSQL។</li>
+        <li><code>DB_USERNAME</code> &amp; <code>DB_PASSWORD</code> : ឈ្មោះ និងលេខសម្ងាត់ចូល PostgreSQL របស់អ្នក។</li>
+      </ul>
+
+      <h3>២.៣ បង្កើត Model និង Migration ទី ១ (<code>Category</code>)</h3>
+      <p>ចូលទៅក្នុង Folder <code>stock_management_backend</code> រួចវាយ Command ខាងក្រោម៖</p>
+      <pre>php artisan make:model Category -m</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> ហៅ <code>php</code> ឲ្យបញ្ជា <code>artisan</code> បង្កើត Model ឈ្មោះ <code>Category</code> ព្រមទាំងបង្កើត File Migration (<code>-m</code>) មកជាមួយផង។</p>
+      <ul>
+        <li><code>make:model</code> : បញ្ជាឲ្យបង្កើត Model (Class PHP ដែលតំណាងឲ្យ Table)។</li>
+        <li><code>Category</code> : ឈ្មោះ Model (ឯកវចនៈ អក្សរធំដើម — Laravel បម្លែងជាឈ្មោះ Table <code>categories</code> ឲ្យស្វ័យប្រវត្តិ)។</li>
+        <li><code>-m</code> : ពាក្យកាត់របស់ <code>--migration</code> (បង្កើត File ប្លង់ Table នៅក្នុង <code>database/migrations/</code> មកជាមួយ)។</li>
+      </ul>
+
+      <p>បើក File <code>database/migrations/xxxx_create_categories_table.php</code> ហើយបន្ថែម ១ ជួរនៅក្នុង <code>up()</code>៖</p>
+      <pre>Schema::create('categories', function (Blueprint $table) {
+    $table->id();
+    $table->string('name');
+    $table->timestamps();
+});</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> បង្កើត Table ឈ្មោះ <code>categories</code> ដែលមាន Column <code>id</code> (PK), <code>name</code> (ប្រភេទអក្សរ) និង <code>timestamps</code> (ពេលវេលាបង្កើត/កែប្រែ)។</p>
+      <ul>
+        <li><code>$table->id();</code> : បង្កើត Column <code>id</code> ជា Primary Key កើនលេខស្វ័យប្រវត្តិ (1, 2, 3...)។</li>
+        <li><code>$table->string('name');</code> : បង្កើត Column <code>name</code> ប្រភេទអក្សរ (<code>VARCHAR(255)</code>)។</li>
+        <li><code>$table->timestamps();</code> : បង្កើត Column <code>created_at</code> និង <code>updated_at</code> ឲ្យស្វ័យប្រវត្តិ។</li>
+      </ul>
+
+      <h3>២.៤ បង្កើត Model និង Migration ទី ២ (<code>Product</code>)</h3>
+      <p>នៅក្នុង Terminal (ក្នុង <code>stock_management_backend</code>) វាយ Command ខាងក្រោម៖</p>
+      <pre>php artisan make:model Product -m</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> ហៅ <code>php</code> ឲ្យបញ្ជា <code>artisan</code> បង្កើត Model ឈ្មោះ <code>Product</code> ព្រមទាំងបង្កើត File Migration (<code>-m</code>) មកជាមួយផង។</p>
+      <ul>
+        <li><code>Product</code> : ឈ្មោះ Model ឯកវចនៈ (Laravel បង្កើត Table ឈ្មោះ <code>products</code> ឲ្យស្វ័យប្រវត្តិ)។</li>
+        <li><code>-m</code> : បង្កើត File <code>create_products_table.php</code> ភ្ជាប់មកជាមួយ។</li>
+      </ul>
+
+      <p>បើក File <code>database/migrations/xxxx_create_products_table.php</code> ហើយបន្ថែម ៤ ជួរនៅក្នុង <code>up()</code>៖</p>
+      <pre>Schema::create('products', function (Blueprint $table) {
+    $table->id();
+    $table->foreignId('category_id')->constrained('categories')->onDelete('cascade');
+    $table->string('name');
+    $table->decimal('price', 10, 2);
+    $table->integer('stock')->default(0);
+    $table->timestamps();
+});</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> បង្កើត Table <code>products</code> ដែលមាន <code>category_id</code> ភ្ជាប់ Foreign Key ទៅ <code>categories</code>, ឈ្មោះ <code>name</code>, តម្លៃ <code>price</code> និងចំនួនស្តុក <code>stock</code> (តម្លៃដើម <code>0</code>)។</p>
+      <ul>
+        <li><code>foreignId('category_id')->constrained('categories')->onDelete('cascade')</code> : បង្កើត FK ភ្ជាប់ទៅ <code>categories.id</code> (<code>cascade</code> = បើលុបប្រភេទ ទំនិញក្នុងប្រភេទនោះក៏លុបតាមដែរ)។</li>
+        <li><code>decimal('price', 10, 2)</code> : លេខទសភាគសម្រាប់តម្លៃ (សរុប ១០ ខ្ទង់ ក្រោយក្បៀស ២ ខ្ទង់ ឧ. <code>1199.00</code>)។</li>
+        <li><code>integer('stock')->default(0)</code> : លេខគត់សម្រាប់ស្តុក បើមិនបញ្ចូលវាដាក់លេខ <code>0</code> ឲ្យស្វ័យប្រវត្តិ។</li>
+      </ul>
+
+      <h3>២.៥ បង្កើត Model និង Migration ទី ៣ (<code>StockTransaction</code>)</h3>
+      <p>នៅក្នុង Terminal (ក្នុង <code>stock_management_backend</code>) វាយ Command ខាងក្រោម៖</p>
+      <pre>php artisan make:model StockTransaction -m</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> ហៅ <code>php</code> ឲ្យបញ្ជា <code>artisan</code> បង្កើត Model ឈ្មោះ <code>StockTransaction</code> ព្រមទាំងបង្កើត File Migration (<code>-m</code>) មកជាមួយផង។</p>
+      <ul>
+        <li><code>StockTransaction</code> : ឈ្មោះ Model (Laravel បម្លែងជា Table <code>stock_transactions</code> ឲ្យស្វ័យប្រវត្តិ)។</li>
+        <li><code>-m</code> : បង្កើត File <code>create_stock_transactions_table.php</code> ភ្ជាប់មកជាមួយ។</li>
+      </ul>
+
+      <p>បើក File <code>database/migrations/xxxx_create_stock_transactions_table.php</code> ហើយបន្ថែម ៤ ជួរនៅក្នុង <code>up()</code>៖</p>
+      <pre>Schema::create('stock_transactions', function (Blueprint $table) {
+    $table->id();
+    $table->foreignId('product_id')->constrained('products')->onDelete('cascade');
+    $table->enum('type', ['IN', 'OUT']);
+    $table->integer('qty');
+    $table->text('note')->nullable();
+    $table->timestamps();
+});</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> បង្កើត Table <code>stock_transactions</code> ដែលមាន <code>product_id</code> ភ្ជាប់ FK ទៅ <code>products</code>, មាន <code>type</code> អនុញ្ញាតតែ <code>'IN'</code> ឬ <code>'OUT'</code>, មានចំនួន <code>qty</code> និងកំណត់ចំណាំ <code>note</code> (ទុកទទេបាន)។</p>
+      <ul>
+        <li><code>foreignId('product_id')->constrained('products')->onDelete('cascade')</code> : បង្កើត FK ភ្ជាប់ទៅ <code>products.id</code>។</li>
+        <li><code>enum('type', ['IN', 'OUT'])</code> : កំណត់ឲ្យ <code>type</code> ទទួលបានតែ <code>'IN'</code> (ទិញចូល) ឬ <code>'OUT'</code> (លក់ចេញ) ប៉ុណ្ណោះ។</li>
+        <li><code>integer('qty')</code> : លេខគត់សម្រាប់ចំនួន។</li>
+        <li><code>text('note')->nullable()</code> : អក្សរវែងសម្រាប់កំណត់ចំណាំ ហើយ <code>nullable()</code> មានន័យថា ទុកទទេ (NULL) បាន។</li>
+      </ul>
+
+      <h3>២.៦ រៀបចំ Model <code>Category.php</code> (<code>$fillable</code> &amp; <code>hasMany</code>)</h3>
+      <p>បើក File <code>app/Models/Category.php</code> ហើយបន្ថែមក្នុង <code>class Category extends Model</code>៖</p>
+      <pre>protected $fillable = ['name'];
+
+public function products()
+{
+    return $this->hasMany(Product::class);
+}</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> អនុញ្ញាតឲ្យបញ្ចូលទិន្នន័យចូល Column <code>name</code> (<code>$fillable</code>) និងកំណត់ថា Category មួយ (<code>$this</code>) មានទំនិញច្រើន (<code>hasMany</code> ទៅ <code>Product</code>)។</p>
+      <ul>
+        <li><code>protected $fillable</code> : កំណត់ Column ណាខ្លះដែលអនុញ្ញាតឲ្យ API រក្សាទុកទិន្នន័យចូលបាន (ការពារសុវត្ថិភាព)។</li>
+        <li><code>hasMany(Product::class)</code> : ប្រាប់ Laravel ពីទំនាក់ទំនង <strong>One-to-Many</strong> (ប្រភេទ ១ មានទំនិញច្រើន)។</li>
+      </ul>
+
+      <h3>២.៧ រៀបចំ Model <code>Product.php</code> (<code>belongsTo</code> &amp; <code>hasMany</code>)</h3>
+      <p>បើក File <code>app/Models/Product.php</code> ហើយបន្ថែមក្នុង <code>class Product extends Model</code>៖</p>
+      <pre>protected $fillable = ['category_id', 'name', 'price', 'stock'];
+
+public function category()
+{
+    return $this->belongsTo(Category::class);
+}
+
+public function transactions()
+{
+    return $this->hasMany(StockTransaction::class);
+}</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> អនុញ្ញាតឲ្យបញ្ចូល <code>category_id</code>, <code>name</code>, <code>price</code>, <code>stock</code> និងកំណត់ថា Product មួយ ស្ថិតនៅក្នុង Category មួយ (<code>belongsTo</code>) ហើយមានប្រតិបត្តិការស្តុកច្រើន (<code>hasMany</code>)។</p>
+      <ul>
+        <li><code>belongsTo(Category::class)</code> : ទំនាក់ទំនង <strong>Many-to-One</strong> (ទំនិញច្រើន → ប្រភេទ ១)។</li>
+        <li><code>hasMany(StockTransaction::class)</code> : ទំនាក់ទំនង <strong>One-to-Many</strong> (ទំនិញ ១ → ប្រតិបត្តិការច្រើន)។</li>
+      </ul>
+
+      <h3>២.៨ រៀបចំ Model <code>StockTransaction.php</code> (<code>belongsTo</code>)</h3>
+      <p>បើក File <code>app/Models/StockTransaction.php</code> ហើយបន្ថែមក្នុង <code>class StockTransaction extends Model</code>៖</p>
+      <pre>// Columns allowed for mass assignment
+protected $fillable = ['product_id', 'type', 'qty', 'note'];
+
+// Many-to-One: A transaction belongs to one product
+public function product()
+{
+    return $this->belongsTo(Product::class);
+}</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> អនុញ្ញាតឲ្យបញ្ចូល <code>product_id</code>, <code>type</code>, <code>qty</code>, <code>note</code> និងកំណត់ថាប្រតិបត្តិការមួយ ជារបស់ទំនិញមួយ (<code>belongsTo</code>)។</p>
+      <ul>
+        <li><code>belongsTo(Product::class)</code> : ទំនាក់ទំនង <strong>Many-to-One</strong> (ប្រតិបត្តិការច្រើន → ទំនិញ ១)។</li>
+      </ul>
+
+      <h3>២.៩ បើកដំណើរការ API Routes (<code>routes/api.php</code>)</h3>
+      <p>នៅក្នុង Terminal (ក្នុង <code>stock_management_backend</code>) វាយ Command ខាងក្រោម៖</p>
+      <pre>php artisan install:api</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> ហៅ <code>php</code> ឲ្យបញ្ជា <code>artisan</code> ដំឡើងប្រព័ន្ធ API (<code>install:api</code>) ដើម្បីបង្កើត File <code>routes/api.php</code> និងបើកផ្លូវ URL <code>/api/...</code>។</p>
+      <ul>
+        <li><code>install:api</code> : បង្កើត <code>routes/api.php</code> (Laravel ជំនាន់ថ្មីមិនបង្កើតមកស្រាប់ទេ ទាល់តែ Run Command នេះ)។</li>
+        <li>បើ Terminal សួរឲ្យ Run migrations → វាយ <code>yes</code> ហើយចុច Enter។</li>
+      </ul>
+
+      <h3>២.១០ បង្កើត API Controller ទី ១ (<code>CategoryController</code>)</h3>
+      <p><strong>Controller</strong> គឺជា "ខួរក្បាល" ដែលទទួលសំណើពី API Route ទៅទាញ ឬរក្សាទុកទិន្នន័យតាមរយៈ Model ហើយផ្ញើ JSON ត្រឡប់ទៅវិញ។</p>
+      <pre>php artisan make:controller CategoryController --api</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> ហៅ <code>php</code> ឲ្យបញ្ជា <code>artisan</code> បង្កើត Controller ឈ្មោះ <code>CategoryController</code> ជាប្រភេទ API (<code>--api</code>)។</p>
+      <ul>
+        <li><code>make:controller</code> : បង្កើត File ក្នុង <code>app/Http/Controllers/</code>។</li>
+        <li><code>--api</code> : បង្កើត Function ៥ សម្រាប់ REST API មកឲ្យស្រាប់ (<code>index</code>, <code>store</code>, <code>show</code>, <code>update</code>, <code>destroy</code>)។</li>
+      </ul>
+
+      <p>បើក File <code>app/Http/Controllers/CategoryController.php</code> ហើយនាំចូល Model <code>Category</code> រួចសរសេរ <code>index()</code> និង <code>store()</code>៖</p>
+      <pre>use App\Models\Category;
+
+// Get all categories
+public function index()
+{
+    return response()->json(Category::all());
+}
+
+// Create a new category
+public function store(Request $request)
+{
+    $request->validate([
+        'name' => 'required|string|max:255',
+    ]);
+
+    $category = Category::create([
+        'name' => $request->name,
+    ]);
+
+    return response()->json($category, 201);
+}</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> <code>index()</code> ទាញទិន្នន័យ <code>Category</code> ទាំងអស់ហើយផ្ញើជា JSON; <code>store()</code> ពិនិត្យលក្ខខណ្ឌ <code>name</code> (ត្រូវតែមាន, ជាអក្សរ, អតិបរមា ២៥៥ តួ) រួចបង្កើតថ្មី និងផ្ញើត្រឡប់ទៅវិញជា JSON ជាមួយ Status <code>201</code>។</p>
+
+      <p>បន្ថែម <code>show()</code>, <code>update()</code>, និង <code>destroy()</code> ក្នុង <code>CategoryController.php</code>៖</p>
+      <pre>// Get one category by ID
+public function show(string $id)
+{
+    $category = Category::findOrFail($id);
+    return response()->json($category);
+}
+
+// Update a category by ID
+public function update(Request $request, string $id)
+{
+    $request->validate([
+        'name' => 'required|string|max:255',
+    ]);
+
+    $category = Category::findOrFail($id);
+    $category->update([
+        'name' => $request->name,
+    ]);
+
+    return response()->json($category);
+}
+
+// Delete a category by ID
+public function destroy(string $id)
+{
+    $category = Category::findOrFail($id);
+    $category->delete();
+
+    return response()->json(['message' => 'Category deleted successfully']);
+}</pre>
+      <ul>
+        <li><code>Category::findOrFail($id)</code> : ស្វែងរកតាម <code>id</code> — បើរកមិនឃើញទេ Laravel ផ្ញើ <code>404 Not Found</code> ស្វ័យប្រវត្តិ។</li>
+        <li><code>$category->update([...])</code> : កែប្រែទិន្នន័យក្នុង Database។</li>
+        <li><code>$category->delete()</code> : លុបជួរនោះចេញពី Database។</li>
+      </ul>
+
+      <h3>២.១១ ភ្ជាប់ Route ក្នុង <code>routes/api.php</code> និងបើក Server</h3>
+      <p>បើក File <code>routes/api.php</code> ហើយបន្ថែម ២ ជួរនេះ៖</p>
+      <pre>use App\Http\Controllers\CategoryController;
+
+Route::apiResource('categories', CategoryController::class);</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> កំណត់ផ្លូវ API (<code>apiResource</code>) សម្រាប់ <code>/api/categories</code> ឲ្យបញ្ជូនសំណើទាំង ៥ (<code>GET</code>, <code>POST</code>, <code>GET/id</code>, <code>PUT/id</code>, <code>DELETE/id</code>) ទៅកាន់ <code>CategoryController</code> ដោយស្វ័យប្រវត្តិ។</p>
+      <p>បន្ទាប់មក បើក Server ក្នុង Terminal៖</p>
+      <pre>php artisan serve</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> ហៅ <code>php</code> ឲ្យបញ្ជា <code>artisan</code> បើក Server (<code>serve</code>) នៅអាសយដ្ឋាន <code>http://127.0.0.1:8000</code>។</p>
+
+      <h3>២.១២ បង្កើត <code>ProductController</code> (CRUD ទំនិញ)</h3>
+      <pre>php artisan make:controller ProductController --api</pre>
+      <p>បើក File <code>app/Http/Controllers/ProductController.php</code> ហើយនាំចូល <code>Product</code> រួចសរសេរ <code>index()</code> និង <code>store()</code>៖</p>
+      <pre>use App\Models\Product;
+
+// Get all products with their category
+public function index()
+{
+    return response()->json(Product::with('category')->get());
+}
+
+// Create a new product
+public function store(Request $request)
+{
+    $request->validate([
+        'category_id' => 'required|exists:categories,id',
+        'name' => 'required|string|max:255',
+        'price' => 'required|numeric|min:0',
+        'stock' => 'nullable|integer|min:0',
+    ]);
+
+    $product = Product::create([
+        'category_id' => $request->category_id,
+        'name' => $request->name,
+        'price' => $request->price,
+        'stock' => $request->stock ?? 0,
+    ]);
+
+    return response()->json($product, 201);
+}</pre>
+      <ul>
+        <li><code>Product::with('category')->get()</code> : ទាញទំនិញទាំងអស់ ព្រមទាំងភ្ជាប់ឈ្មោះ Category មកជាមួយផង។</li>
+        <li><code>exists:categories,id</code> : ពិនិត្យថា <code>category_id</code> ត្រូវតែមានពិតនៅក្នុង Table <code>categories</code>។</li>
+        <li><code>$request->stock ?? 0</code> : បើគេមិនបានផ្ញើ <code>stock</code> មកទេ ឲ្យដាក់តម្លៃ <code>0</code> ជំនួស។</li>
+      </ul>
+
+      <p>បន្ថែម <code>show()</code>, <code>update()</code>, <code>destroy()</code> ក្នុង <code>ProductController.php</code> និងភ្ជាប់ <code>Route::apiResource('products', ProductController::class);</code> ក្នុង <code>routes/api.php</code>៖</p>
+      <pre>// Get one product with its category
+public function show(string $id)
+{
+    $product = Product::with('category')->findOrFail($id);
+    return response()->json($product);
+}
+
+// Update a product by ID
+public function update(Request $request, string $id)
+{
+    $request->validate([
+        'category_id' => 'required|exists:categories,id',
+        'name' => 'required|string|max:255',
+        'price' => 'required|numeric|min:0',
+        'stock' => 'nullable|integer|min:0',
+    ]);
+
+    $product = Product::findOrFail($id);
+    $product->update([
+        'category_id' => $request->category_id,
+        'name' => $request->name,
+        'price' => $request->price,
+        'stock' => $request->stock ?? $product->stock,
+    ]);
+
+    return response()->json($product);
+}
+
+// Delete a product by ID
+public function destroy(string $id)
+{
+    $product = Product::findOrFail($id);
+    $product->delete();
+
+    return response()->json(['message' => 'Product deleted successfully']);
+}</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> <code>show()</code> ទាញទំនិញ ១ ព្រមទាំង Category តាម <code>$id</code>; <code>update()</code> កែប្រែទំនិញ (បើមិនផ្ញើ <code>stock</code> ថ្មីទេ ឲ្យរក្សាស្តុកចាស់ <code>$product->stock</code> ទុកដដែល); <code>destroy()</code> លុបទំនិញចេញ។</p>
+
+      <h3>២.១៣ បង្កើត <code>StockTransactionController</code> (ទិញចូល / លក់ចេញ)</h3>
+      <pre>php artisan make:controller StockTransactionController --api</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> ហៅ <code>php</code> ឲ្យបញ្ជា <code>artisan</code> បង្កើត Controller ឈ្មោះ <code>StockTransactionController</code> ជាប្រភេទ API (<code>--api</code>)។</p>
+
+      <p>បើក File <code>app/Http/Controllers/StockTransactionController.php</code> ហើយសរសេរ <code>index()</code> និង <code>store()</code> (បូក/ដកស្តុកស្វ័យប្រវត្តិ)៖</p>
+      <pre>use App\Models\Product;
+use App\Models\StockTransaction;
+use Illuminate\Support\Facades\DB;
+
+// Get all transactions with product info (newest first)
+public function index()
+{
+    return response()->json(
+        StockTransaction::with('product')->latest()->get()
+    );
+}
+
+// Create a stock transaction (IN = add stock, OUT = subtract stock)
+public function store(Request $request)
+{
+    $request->validate([
+        'product_id' => 'required|exists:products,id',
+        'type' => 'required|in:IN,OUT',
+        'qty' => 'required|integer|min:1',
+        'note' => 'nullable|string',
+    ]);
+
+    $product = Product::findOrFail($request->product_id);
+
+    // Check if stock is enough when selling (OUT)
+    if ($request->type === 'OUT' && $product->stock < $request->qty) {
+        return response()->json(['message' => 'Insufficient stock'], 400);
+    }
+
+    // Run both stock update and transaction creation safely together
+    $transaction = DB::transaction(function () use ($request, $product) {
+        if ($request->type === 'IN') {
+            $product->increment('stock', $request->qty);
+        } else {
+            $product->decrement('stock', $request->qty);
+        }
+
+        return StockTransaction::create([
+            'product_id' => $request->product_id,
+            'type' => $request->type,
+            'qty' => $request->qty,
+            'note' => $request->note,
+        ]);
+    });
+
+    return response()->json($transaction->load('product'), 201);
+}</pre>
+      <ul>
+        <li><code>DB::transaction(...)</code> : ធានាថាការបូក/ដកស្តុក និងការកត់ត្រាប្រតិបត្តិការដើរព្រមគ្នាដោយសុវត្ថិភាព។</li>
+        <li><code>increment</code> / <code>decrement</code> : បូក (+) ឬ ដក (-) ចំនួនស្តុកក្នុង Table <code>products</code> ដោយស្វ័យប្រវត្តិ។</li>
+      </ul>
+
+      <p>ភ្ជាប់ Route ក្នុង <code>routes/api.php</code>៖</p>
+      <pre>use App\Http\Controllers\StockTransactionController;
+
+Route::apiResource('transactions', StockTransactionController::class);</pre>
+    </section>
+
+    <section id="step-3" class="step-card">
+      <div class="step-header">
+        <h2>ជំហានទី ៣៖ តេស្ត API ជាមួយ Postman</h2>
+        <span class="status pending">រង់ចាំជំហានបន្ទាប់</span>
+      </div>
+      <p>នឹងត្រូវបំពេញបន្ថែមនៅពេលតេស្ត <code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>DELETE</code>។</p>
+    </section>
+
+    <section id="step-4" class="step-card">
+      <div class="step-header">
+        <h2>ជំហានទី ៤៖ ភ្ជាប់ Flutter Frontend ទៅ Laravel API</h2>
+        <span class="status done">រួចរាល់</span>
+      </div>
+
+      <h3>៤.១ ដំឡើង Package <code>http</code> ក្នុង Flutter</h3>
+      <p>ចូលទៅក្នុង Folder Frontend (<code>stock_management/</code>) រួចវាយ Command ខាងក្រោម៖</p>
+      <pre>flutter pub add http</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> ហៅ <code>flutter</code> ឲ្យបញ្ជា <code>pub</code> បន្ថែម (<code>add</code>) កញ្ចប់ <code>http</code> ចូលក្នុង <code>pubspec.yaml</code> ដើម្បីឲ្យ Flutter អាចហៅ API (<code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>DELETE</code>) ទៅ Laravel បាន។</p>
+      <div class="note">
+        <strong>💡 ចំណាំ URL ពេល Run Flutter៖</strong><br>
+        • បើ Run លើ <strong>Windows / Chrome</strong> : ប្រើ <code>http://127.0.0.1:8000/api</code><br>
+        • បើ Run លើ <strong>Android Emulator</strong> : ប្រើ <code>http://10.0.2.2:8000/api</code>
+      </div>
+
+      <h3>៤.២ រៀបចំ Services តាម Best Practice (បំបែកជា File ដាច់ដោយឡែក)</h3>
+      <p>បំបែកជា ៤ Files ក្នុង <code>lib/services/</code> ដើម្បីកុំឲ្យសរសេរ <code>baseUrl</code> និង <code>headers</code> ស្ទួនគ្នា៖</p>
+      <pre>lib/services/
+├── api_config.dart          (baseUrl &amp; headers រួម)
+├── category_service.dart    (Category CRUD)
+├── product_service.dart     (Product CRUD)
+└── transaction_service.dart (Stock IN / OUT)</pre>
+      <p>១. <code>api_config.dart</code> &amp; ២. <code>category_service.dart</code>៖</p>
+      <pre>// api_config.dart
+import 'dart:io';
+
+class ApiConfig {
+  static String get baseUrl => Platform.isAndroid
+      ? 'http://10.0.2.2:8000/api'
+      : 'http://127.0.0.1:8000/api';
+
+  static const Map&lt;String, String&gt; headers = {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+  };
+}</pre>
+      <p>៣. <code>product_service.dart</code> &amp; ៤. <code>transaction_service.dart</code> ប្រើ <code>ApiConfig.baseUrl</code> និង <code>ApiConfig.headers</code> ដូចគ្នា ដើម្បីហៅ <code>/api/products</code> និង <code>/api/transactions</code>។</p>
+
+      <h3>៤.៤ ភ្ជាប់ Screen <code>categories.dart</code> ទៅ <code>CategoryService</code></h3>
+      <p>ជំនួស <code>DatabaseHelper.instance</code> (SQLite) ក្នុង <code>lib/screens/admin/categories.dart</code> ដោយ <code>CategoryService</code>៖</p>
+      <pre>final data = await CategoryService.getCategories();
+final cats = data.map((json) => CategoryModel(
+  id: json['id'],
+  name: json['name'],
+  nameKh: json['name'],
+  icon: '📦',
+  type: 'shop',
+  isActive: true,
+)).toList();</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> ទាញបញ្ជី JSON ពី Laravel តាម <code>CategoryService.getCategories()</code> ហើយបម្លែងធាតុ JSON នីមួយៗ (<code>map</code>) ទៅជា <code>CategoryModel</code> ដើម្បីឲ្យ UI ចាស់បង្ហាញបាន។</p>
+      <ul>
+        <li><code>async</code> / <code>await</code> : រង់ចាំចម្លើយពី Server ដោយមិនធ្វើឲ្យផ្ទាំង App គាំង។</li>
+        <li><code>jsonDecode</code> / <code>jsonEncode</code> : បម្លែងទៅវិញទៅមករវាងអក្សរ JSON និងទិន្នន័យ Dart។</li>
+      </ul>
+
+      <h3>៤.៣ បន្ថែម Products &amp; Transactions API ក្នុង <code>api_service.dart</code></h3>
+      <p>បន្ថែម Function សម្រាប់ទំនិញ (<code>products</code>) និងប្រតិបត្តិការស្តុក (<code>transactions</code>) ចូលក្នុង <code>ApiService</code>៖</p>
+      <pre>  // Get all products
+  static Future&lt;List&lt;dynamic&gt;&gt; getProducts() async {
+    final response = await http.get(Uri.parse('$baseUrl/products'));
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    }
+    throw Exception('Failed to load products');
+  }
+
+  // Create a new product
+  static Future&lt;void&gt; createProduct({
+    required int categoryId,
+    required String name,
+    required double price,
+    required int stock,
+  }) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/products'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: jsonEncode({
+        'category_id': categoryId,
+        'name': name,
+        'price': price,
+        'stock': stock,
+      }),
+    );
+    if (response.statusCode != 201) {
+      throw Exception('Failed to create product');
+    }
+  }
+
+  // Delete a product by ID
+  static Future&lt;void&gt; deleteProduct(int id) async {
+    final response = await http.delete(Uri.parse('$baseUrl/products/$id'));
+    if (response.statusCode != 200) {
+      throw Exception('Failed to delete product');
+    }
+  }
+
+  // Get all stock transactions
+  static Future&lt;List&lt;dynamic&gt;&gt; getTransactions() async {
+    final response = await http.get(Uri.parse('$baseUrl/transactions'));
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    }
+    throw Exception('Failed to load transactions');
+  }
+
+  // Create a stock transaction (IN or OUT)
+  static Future&lt;void&gt; createTransaction({
+    required int productId,
+    required String type,
+    required int qty,
+    String? note,
+  }) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/transactions'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: jsonEncode({
+        'product_id': productId,
+        'type': type,
+        'qty': qty,
+        'note': note,
+      }),
+    );
+    if (response.statusCode != 201) {
+      final error = jsonDecode(response.body);
+      throw Exception(error['message'] ?? 'Failed to create transaction');
+    }
+  }</pre>
+
+      <h3>៤.៥ បង្កើត Models ថ្មីដាច់ដោយឡែកតាម Best Practice (<code>lib/models/</code>)</h3>
+      <p>បំបែក Model ជា ៣ Files ឲ្យត្រូវគ្នា ១០០% ជាមួយ Laravel API (<code>category_model.dart</code>, <code>product_model.dart</code>, <code>transaction_model.dart</code>)៖</p>
+      <pre>// lib/models/category_model.dart
+class CategoryModel {
+  final int id;
+  final String name;
+
+  CategoryModel({required this.id, required this.name});
+
+  // Convert JSON from Laravel API into CategoryModel
+  factory CategoryModel.fromJson(Map&lt;String, dynamic&gt; json) {
+    return CategoryModel(
+      id: json['id'],
+      name: json['name'],
+    );
+  }
+}</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> <code>factory CategoryModel.fromJson(...)</code> គឺជា Constructor ពិសេសសម្រាប់ទទួល JSON ពី Laravel មកបង្កើតជា <code>CategoryModel</code> ស្អាតៗនៅកន្លែងតែមួយ។</p>
+      <div class="note">
+        <strong>📦 របៀបដែល JSON ពី Laravel ចូលមកដល់ Model៖</strong><br>
+        ១. <code>response.body</code> (អក្សរ String) → <code>'[{"id": 1, "name": "Laptops"}]'</code><br>
+        ២. <code>jsonDecode(...)</code> → បំបែកជា List នៃ Map <code>{'id': 1, 'name': 'Laptops'}</code><br>
+        ៣. <code>json['id']</code> / <code>json['name']</code> → ចាប់យកតម្លៃតាមឈ្មោះ Key (ប្រយ័ត្នកុំដាក់ដកឃ្លាក្នុង Key!) រួចបោះចូល <code>CategoryModel</code>។
+      </div>
+      <p>២. បង្កើត <code>product_model.dart</code> (ប្រើ <code>double.parse(json['price'].toString())</code> ដើម្បីការពារ Error ពេល Laravel ផ្ញើតម្លៃជា String) និង ៣. <code>transaction_model.dart</code> សម្រាប់ប្រតិបត្តិការ <code>IN</code> / <code>OUT</code>។</p>
+      <h3>៤.៦ ភ្ជាប់ <code>Service</code> ជាមួយ <code>Model.fromJson</code> (Best Practice)</h3>
+      <p>កែ <code>getCategories()</code> និង <code>getProducts()</code> ឲ្យបញ្ជូនចេញជា <code>List&lt;CategoryModel&gt;</code> / <code>List&lt;ProductModel&gt;</code> ជំនួស <code>List&lt;dynamic&gt;</code>៖</p>
+      <pre>final List data = jsonDecode(response.body);
+return data.map((json) =&gt; CategoryModel.fromJson(json)).toList();</pre>
+      <p><strong>🗣️ របៀបអានកូដ៖</strong> បំបែក JSON ជា <code>List data</code> រួចហៅ <code>CategoryModel.fromJson(json)</code> ម្តងមួយៗ ដើម្បីបញ្ជូន Model ស្អាតៗទៅឲ្យ UI ប្រើ។</p>
+
+      <h3>៤.៧ ភ្ជាប់ Screen <code>categories.dart</code> ទៅ Live Laravel API</h3>
+      <p>ប្រើ <code>try / catch</code> ក្នុង <code>_load()</code> ដើម្បីទាញទិន្នន័យពី <code>CategoryService.getCategories()</code> មកបង្ហាញលើអេក្រង់៖</p>
+      <pre>try {
+  final cats = await CategoryService.getCategories();
+  if (!mounted) return;
+  setState(() {
+    _cats = cats;
+    _loading = false;
+  });
+} catch (e) {
+  if (!mounted) return;
+  setState(() => _loading = false);
+}</pre>
+
+      <h3>៤.៨ ភ្ជាប់ Screen <code>products.dart</code> ទៅ <code>ProductService</code></h3>
+      <p>ទាញបញ្ជីទំនិញពី Laravel API ក្នុង <code>_load()</code> និងហៅ <code>ProductService.createProduct</code> / <code>updateProduct</code> / <code>deleteProduct</code> ពេលបន្ថែម កែប្រែ ឬលុបទំនិញ។</p>
+
+      <h3>៤.៩ 5-Tab Clean UI Architecture (Standard &amp; Best Practice)</h3>
+      <ul>
+        <li><code>lib/widgets/summary_card.dart</code> &amp; <code>stock_badge.dart</code> : Reusable UI widgets។</li>
+        <li><code>lib/utils/app_lang.dart</code> : ប្តូរភាសា English / ខ្មែរ (<code>ValueNotifier</code>)។</li>
+        <li><code>lib/screens/main_shell.dart</code> : 5-Tab Bottom Navigation (Dashboard, Products, IN/OUT, Reports, Settings)។</li>
+        <li><code>dashboard_screen.dart</code>, <code>products_screen.dart</code>, <code>stock_movement_screen.dart</code>, <code>reports_screen.dart</code>, <code>settings_screen.dart</code>, <code>categories_screen.dart</code> : ភ្ជាប់ Live Laravel + PostgreSQL API ១០០%។</li>
+      </ul>
+    </section>
+
+    <section id="step-5" class="step-card">
+      <div class="step-header">
+        <h2>ជំហានទី ៥៖ រុញកូដឡើង GitHub & រៀបចំ Slide / Video</h2>
+        <span class="status pending">រង់ចាំជំហានបន្ទាប់</span>
+      </div>
+      <p>នឹងត្រូវបំពេញបន្ថែមនៅជំហានចុងក្រោយ។</p>
+    </section>
+
+    <section id="lesson-4-1" class="step-card">
+      <div class="step-header">
+        <h2>មេរៀនទី ៤.១៖ ស្គាល់ <code>AppColors</code></h2>
+        <span class="status done">បានកត់ត្រា</span>
+      </div>
+      <p><strong>ទីតាំង:</strong> <code>stock_management/lib/utils/app_theme.dart</code></p>
+      <p>File នេះកំណត់ពណ៌របស់ App នៅកន្លែងតែមួយ តាមរយៈ <code>class AppColors</code>។ Widget ផ្សេងៗអាចហៅ <code>AppColors.primary</code>, <code>AppColors.background</code> និងពណ៌ផ្សេងៗ ដោយមិនសរសេរ Hex Code ដដែលៗ។</p>
+      <h3>របៀបអានកូដ</h3>
+      <ul>
+        <li><code>import 'package:flutter/material.dart';</code> នាំចូលប្រភេទ <code>Color</code> និង UI របស់ Flutter។</li>
+        <li><code>class AppColors</code> បង្កើតក្រុមសម្រាប់រក្សាទុកពណ៌ទាំងអស់។</li>
+        <li><code>static const</code> មានន័យថា ពណ៌អាចហៅតាមឈ្មោះ Class និងជាតម្លៃថេរ។</li>
+        <li><code>Color(0xAARRGGBB)</code> បង្កើតពណ៌តាម Hex Code។</li>
+      </ul>
+      <p><strong>Data Flow:</strong> Screen / Widget → <code>AppColors.primary</code> → តម្លៃ <code>Color</code> → បង្ហាញក្នុង UI។</p>
+      <p><strong>លំហាត់:</strong> ស្វែងរកការប្រើប្រាស់ <code>AppColors.primary</code> និង <code>AppColors.background</code> ក្នុង Project ហើយកត់ Screen និង Widget ដែលប្រើវា។</p>
+    </section>
+
+    <section id="lesson-persistent-tabs" class="step-card">
+      <div class="step-header">
+        <h2>Flutter · របារផ្ទាំងទាំងប្រាំជាមួយ <code>PersistentTabView</code></h2>
+      </div>
+      <p>របារខាងក្រោមប្ដូររវាង Dashboard, Products, IN/OUT, Reports និង Settings តាម design។ លំហូរគឺ <code>main.dart</code> → <code>MainShell</code> → <code>PersistentTabView</code> → អេក្រង់នៃផ្ទាំងដែលបានជ្រើស។</p>
+      <p><strong>ស្ថានភាពដែលបានឆែក។</strong> Package មានក្នុង <code>pubspec.yaml</code> ហើយ <code>main.dart</code> បើក <code>MainShell</code>។ កូដដែលបាន Save ប្រើ <code>ConsumerWidget</code> និង <code>WidgetRef ref</code> ដូចរូបមេរៀនគ្រូ។ កូដខាងក្រោមអាចប្រើ <code>StatelessWidget</code> បាន ព្រោះ Shell មិនអាន provider ផ្ទាល់។ ការសាកប្ដូរផ្ទាំងក្នុង emulator នៅរង់ចាំការផ្ទៀងផ្ទាត់។</p>
+
+      <h3>១. ដំឡើង package ក្នុងថត Flutter</h3>
+      <p>បើ project នៅមិនទាន់មាន package ចូលថត <code>stock_management/stock_management</code> ដែលមាន <code>pubspec.yaml</code> ហើយរត់ពាក្យបញ្ជានេះ។</p>
+      <pre><code>flutter pub add persistent_bottom_nav_bar_v2</code></pre>
+      <p><code>flutter pub add</code> បន្ថែមឈ្មោះ package ក្នុង <code>dependencies</code> និងទាញកញ្ចប់ដែលត្រូវការ។</p>
+
+      <h3>២. សរសេរ <code>MainShell</code></h3>
+      <p>បើក <code>stock_management/lib/screens/main_shell.dart</code> ក្នុង Flutter project ហើយសរសេរ៖</p>
+      <pre><code>import 'package:flutter/material.dart';
+import 'package:persistent_bottom_nav_bar_v2/persistent_bottom_nav_bar_v2.dart';
+
+import '../utils/app_theme.dart';
+import 'dashboard_screen.dart';
+
+class MainShell extends StatelessWidget {
+  const MainShell({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return PersistentTabView(
+      tabs: [
+        _tab('Dashboard', Icons.dashboard, const DashboardScreen()),
+        _tab('Products', Icons.inventory_2),
+        _tab('IN/OUT', Icons.swap_horiz),
+        _tab('Reports', Icons.bar_chart),
+        _tab('Settings', Icons.settings),
+      ],
+      navBarBuilder: (config) =&gt; Style1BottomNavBar(navBarConfig: config),
+    );
+  }
+
+  PersistentTabConfig _tab(String title, IconData icon, [Widget? screen]) {
+    return PersistentTabConfig(
+      screen: screen ?? Scaffold(body: Center(child: Text(title))),
+      item: ItemConfig(
+        icon: Icon(icon),
+        title: title,
+        activeForegroundColor: AppColors.primary,
+        inactiveForegroundColor: AppColors.textDark,
+      ),
+    );
+  }
+}</code></pre>
+      <h4>របៀបអានកូដ</h4>
+      <p>«ពេល Flutter សង់ <code>MainShell</code> បង្កើតរបារផ្ទាំងប្រាំ។ ផ្ទាំងទីមួយបើក Dashboard។ ពេលអ្នកចុចផ្ទាំងផ្សេង សូមបង្ហាញអេក្រង់ដែលផ្ទាំងនោះកំណត់»។</p>
+      <ul>
+        <li><code>import</code> នាំចូល Widget របស់ Flutter, package សម្រាប់របារផ្ទាំង, ពណ៌ <code>AppColors</code> និងអេក្រង់ Dashboard។</li>
+        <li><code>StatelessWidget</code> ប្រើបានសម្រាប់ <code>MainShell</code> ព្រោះ <code>PersistentTabView</code> ជាអ្នកគ្រប់គ្រងផ្ទាំងដែលបានជ្រើស។ <code>@override</code> ប្រាប់ថា <code>build()</code> ផ្ដល់ Widget របស់ <code>MainShell</code>។</li>
+        <li><code>tabs</code> រៀបផ្ទាំងតាមលំដាប់ក្នុង design។ <code>navBarBuilder</code> ផ្ញើការកំណត់ផ្ទាំងទៅ <code>Style1BottomNavBar</code> ដើម្បីគូររបារខាងក្រោម។</li>
+        <li><code>_tab(title, icon, [screen])</code> ទទួលឈ្មោះ និង icon ហើយអាចទទួលអេក្រង់បន្ថែម។ <code>screen ?? Scaffold(...)</code> បង្ហាញឈ្មោះផ្ទាំងបណ្ដោះអាសន្ន បើមិនទាន់មានអេក្រង់។</li>
+        <li><code>ItemConfig</code> កំណត់ icon ស្លាក និងពណ៌។ ផ្ទាំងដែលបានជ្រើសប្រើ <code>AppColors.primary</code>។ ផ្ទាំងផ្សេងប្រើ <code>AppColors.textDark</code>។</li>
+      </ul>
+
+      <h3>៣. ភ្ជាប់ <code>MainShell</code> ក្នុង <code>main.dart</code></h3>
+      <p>ប្ដូរ import របស់ <code>dashboard_screen.dart</code> ទៅបន្ទាត់ខាងក្រោម។ ក្នុង <code>MaterialApp</code> ប្ដូរ <code>home</code> ឱ្យបើក <code>MainShell</code>។</p>
+      <pre><code>import 'screens/main_shell.dart';</code></pre>
+      <pre><code>home: const MainShell(),</code></pre>
+      <p><code>import</code> ឱ្យ <code>main.dart</code> ស្គាល់ class ថ្មី។ <code>home</code> ប្រាប់ Flutter ឱ្យបើក <code>MainShell</code> មុន ហើយ Dashboard ជាផ្ទាំងដំបូងនៅក្នុងវា។</p>
+
+      <h3>៤. សាក និងរំលឹក</h3>
+      <ol>
+        <li>Save ឯកសារទាំងពីរ ហើយ Run App ឡើងវិញ។ Dashboard គួរមានរបារផ្ទាំងប្រាំខាងក្រោម។</li>
+        <li>ចុច Products ហើយផ្ទៀងផ្ទាត់ថាឃើញពាក្យ Products និងផ្ទាំងនោះឡើងពណ៌ទឹកក្រូច។ ចុច Dashboard វិញ ហើយពិនិត្យកាតទាំងបួននិង Recent Transactions។</li>
+        <li>ពន្យល់ដោយពាក្យខ្លួនឯងថា ពេលចុច Products តើ <code>PersistentTabView</code> យកអេក្រង់ពីត្រង់ណា។</li>
+      </ol>
+    </section>
+
+    <section id="lesson-products-header" class="step-card">
+      <div class="step-header">
+        <h2>Products · ជំហានទី ១ ចំណងជើង និងចំនួនទំនិញ</h2>
+      </div>
+      <p>យោងផ្ទាំងទី ២ ក្នុង <a href="photo_2026-12-08_21-22-22.jpg">រូប design របស់គម្រោង</a>។ ជំហាននេះបង្កើតផ្ទាំង Products ដែលមានរបារទឹកក្រូច និងចំនួនទំនិញពិត។ ក្នុងកូដដែលបានពិនិត្យ <code>MainShell</code> នៅបង្ហាញអក្សរ Products បណ្ដោះអាសន្ន។</p>
+      <p><strong>លំហូរទិន្នន័យ។</strong> Laravel → <code>productsProvider</code> → <code>ref.watch</code> → <code>items.length</code> → ចំណងជើងក្នុង <code>AppBar</code>។</p>
+      <h3>១. បង្កើតអេក្រង់</h3>
+      <p>ក្នុងថត Flutter បង្កើត <code>lib/screens/products/products_screen.dart</code> ហើយសរសេរ៖</p>
+      <pre><code>import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../providers/product_provider.dart';
+
+class ProductsScreen extends ConsumerWidget {
+  const ProductsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final products = ref.watch(productsProvider);
+    final title = products.when(
+      data: (items) =&gt; 'Products (${items.length})',
+      loading: () =&gt; 'Products',
+      error: (error, stackTrace) =&gt; 'Products',
+    );
+
+    return Scaffold(appBar: AppBar(title: Text(title)));
+  }
+}</code></pre>
+      <h3>របៀបអានកូដ</h3>
+      <p>«ឱ្យផ្ទាំងនេះតាមដានបញ្ជី Products។ បើទទួលបានបញ្ជី យកចំនួនមុខទំនិញមកដាក់ក្នុងចំណងជើង។ ពេលកំពុងរង់ចាំ ឬមានកំហុស បង្ហាញពាក្យ Products សិន»។</p>
+      <ul>
+        <li><code>import</code> នាំចូល Widget របស់ Flutter, <code>ConsumerWidget</code> របស់ Riverpod និង provider ដែល Dashboard ក៏ប្រើដែរ។</li>
+        <li><code>WidgetRef ref</code> ឱ្យ <code>build()</code> ទាក់ទង Riverpod។ <code>ref.watch(productsProvider)</code> តាមដានបញ្ជី និងឱ្យ Flutter គូរចំណងជើងឡើងវិញពេលស្ថានភាពប្ដូរ។</li>
+        <li><code>products.when(...)</code> ជ្រើសចំណងជើងតាមស្ថានភាព។ <code>items.length</code> រាប់មុខទំនិញ។ បើបញ្ជីទទេ ចំណងជើងគឺ <code>Products (0)</code>។</li>
+        <li><code>Scaffold</code> សង់គ្រោងអេក្រង់។ <code>AppBar</code> យកពណ៌ទឹកក្រូច និងអក្សរពណ៌សពី Theme របស់ App។</li>
+      </ul>
+      <h3>២. ភ្ជាប់ទៅរបារខាងក្រោម</h3>
+      <p>ក្នុង <code>lib/screens/main_shell.dart</code> បន្ថែម import នៅខាងលើ៖</p>
+      <pre><code>import 'products_screen.dart';</code></pre>
+      <p>ក្នុងបញ្ជី <code>tabs</code> ប្ដូរបន្ទាត់ Products ទៅ៖</p>
+      <pre><code>_tab('Products', Icons.inventory_2, const ProductsScreen()),</code></pre>
+      <p><code>ProductsScreen()</code> ជាអេក្រង់ដែល <code>PersistentTabView</code> បង្ហាញពេលចុចផ្ទាំង Products។</p>
+      <h3>៣. សាកផ្ទាល់</h3>
+      <p>Save ឯកសារទាំងពីរ ហើយចុចផ្ទាំង Products។ បើ Dashboard បង្ហាញទំនិញ ២ មុខ របារទឹកក្រូចនៃផ្ទាំងនេះគួរបង្ហាញ <strong>Products (2)</strong>។ សាកពន្យល់ថា លេខ ២ មកពី provider ណា និងត្រូវរាប់នៅកន្លែងណា។</p>
+    </section>
+
+    <section id="lesson-product-category-flow" class="step-card">
+      <h2>Products · លំហូរ Category មុនបង្កើតទំនិញ</h2>
+      <p>Laravel ពិនិត្យថា <code>category_id</code> ត្រូវមានក្នុង <code>categories.id</code>។ ក្នុង App ផ្ទាំង Settings → Categories អនុញ្ញាតឱ្យបង្កើត Category។ Form Add Product ទាញបញ្ជី Categories និងផ្ញើ <code>id</code> នៃ Category ដែលបានជ្រើស។</p>
+      <p>ជំហានអនុវត្តបន្ទាប់គឺបង្កើត <code>lib/providers/category_provider.dart</code>។ ប្រើ <code>AsyncNotifier&lt;List&lt;CategoryModel&gt;&gt;</code> ហើយឱ្យ <code>build()</code> ត្រឡប់ <code>CategoryService.getCategories()</code>។ បន្ទាប់មកអេក្រង់ Categories និង Form Add Product អាចតាមដាន provider ដូចគ្នា។</p>
+      <p>ពេលសាក Form ដោយគ្មាន Category វាគួរបង្ហាញឱ្យអ្នកបង្កើត Category មុន។ ពេលមាន <code>Laptops</code> វាគួរបង្ហាញឈ្មោះនោះក្នុង Dropdown ហើយប្រើ <code>id</code> ពិតពេល Save។ ផ្នែក UI នេះជាជំហានដែលត្រូវអនុវត្តបន្ទាប់។</p>
+    </section>
+
+    <section id="lesson-settings-categories" class="step-card">
+      <h2>Settings → Categories · បើកអេក្រង់</h2>
+      <p>យោងផ្ទាំង Settings ក្នុង <a href="photo_2026-12-08_21-22-22.jpg">រូប design ដើម</a>។ កាត Management មានជួរ Categories ដែលចុចបើកអេក្រង់ Categories។ ជំហាននេះផ្ទៀងផ្ទាត់ការប្ដូរអេក្រង់សិន។</p>
+      <h3>១. បង្កើតអេក្រង់ Categories</h3>
+      <p>ក្នុងថត Flutter បង្កើត <code>lib/screens/categories/categories_screen.dart</code>។</p>
+      <pre><code>import 'package:flutter/material.dart';
+
+class CategoriesScreen extends StatelessWidget {
+  const CategoriesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(appBar: AppBar(title: const Text('Categories')));
+  }
+}</code></pre>
+      <p><code>Scaffold</code> បង្កើតគ្រោងអេក្រង់។ <code>AppBar</code> បង្ហាញចំណងជើង Categories ហើយ Flutter បង្ហាញប៊ូតុង Back ពេលអេក្រង់ត្រូវបានបើកដោយ <code>push</code>។</p>
+      <h3>២. សង់កាត Management ក្នុង Settings</h3>
+      <p>បង្កើត <code>lib/screens/settings/settings_screen.dart</code>។</p>
+      <pre><code>import 'package:flutter/material.dart';
+
+import '../utils/app_theme.dart';
+import 'categories_screen.dart';
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Settings')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Card(
+            color: AppColors.cardBg,
+            margin: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: Text(
+                    'Management',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                ListTile(
+                  title: const Text('Categories'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context, rootNavigator: true).push(
+                      MaterialPageRoute&lt;void&gt;(
+                        builder: (context) =&gt; const CategoriesScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}</code></pre>
+      <ul>
+        <li><code>ListView</code> ផ្ទុកផ្នែកនានារបស់ Settings។ <code>Card</code> និង <code>Column</code> ដាក់ស្លាក Management នៅពីលើជួរ Categories។</li>
+        <li><code>ListTile</code> បង្ហាញ Categories និងសញ្ញាព្រួញ។ <code>onTap</code> ហៅ <code>Navigator</code> ពេលអ្នកចុច។</li>
+        <li><code>rootNavigator: true</code> យក Navigator កម្រិត App ដើម្បីបើក Categories ពេញអេក្រង់។ <code>MaterialPageRoute&lt;void&gt;</code> កំណត់អេក្រង់ដែលត្រូវបើក ហើយ <code>push</code> ដាក់វាពីលើ Settings។</li>
+      </ul>
+      <h3>៣. ភ្ជាប់ផ្ទាំង Settings</h3>
+      <p>ក្នុង <code>lib/screens/main_shell.dart</code> បន្ថែម <code>import 'settings_screen.dart';</code> ហើយប្ដូរបន្ទាត់ Settings ក្នុង <code>tabs</code>៖</p>
+      <pre><code>_tab('Settings', Icons.settings, const SettingsScreen()),</code></pre>
+      <h3>៤. សាកផ្ទាល់</h3>
+      <p>ចុច Settings → Categories។ របារខាងលើគួរបង្ហាញ Categories។ ចុច Back គួរត្រឡប់មក Settings។ ជំហានបន្ទាប់គឺតាមដាន <code>categoriesProvider</code> និងបង្ហាញបញ្ជីពី Laravel។</p>
+    </section>
+
+    <section id="lesson-product-photo-upload" class="step-card">
+      <h2>Add Product · ជ្រើសរូបពីទូរស័ព្ទ</h2>
+      <p>ដាក់ <strong>Add Photo</strong> ក្នុង Form Add Product។ Form Add Category ទទួលតែឈ្មោះ។</p>
+      <p>លំហូរគឺ <code>image_picker</code> → Form Add Product → សំណើ multipart → Laravel រក្សាទុករូប → <code>products.image_url</code> → កាត Product។ Flutter មាន <code>image_picker</code> ក្នុង <code>pubspec.yaml</code> រួចហើយ។</p>
+    </section>
+
+    <section id="stock-management-ui-reference" class="step-card">
+      <h2>រូបយោង UI ជំនាន់ទី ២ · Stock Management</h2>
+      <p>រូបនេះរួមមានផ្ទាំងមេ Dashboard, Products, Stock Movement, Reports និង Settings ព្រមទាំង Categories, Add Category, Add Product និង New Movement។ Products ប្រើបញ្ជីកាតមួយជួរម្តងជាមួយ Total Value។ Stock Movement បង្ហាញប្រវត្តិ ហើយប៊ូតុងបន្ថែមបើក Form New Movement។ លេខ ឈ្មោះ និងកាលបរិច្ឆេទក្នុងរូបជាទិន្នន័យគំរូ។</p>
+      <p>ផ្ទាំង Settings បើក Categories តាមជួរ Management។ ផ្ទាំង Add Category និង Add Product ប្រើប្រអប់ Add Photo សម្រាប់ជ្រើសឯកសាររូប។ ក្នុង Form Add Product ប៊ូតុង + ជាប់ Dropdown អនុញ្ញាតឱ្យទៅបង្កើត Category ពេលត្រូវការ។</p>
+      <p><a href="stock-management-ui-reference-v2.png">បើករូបជំនាន់ទី ២ ទំហំដើម</a> · <a href="stock-management-ui-reference.png">បើករូបជំនាន់ទី ១</a></p>
+      <img src="stock-management-ui-reference-v2.png" alt="រូបគំរូអេក្រង់ទាំងប្រាំបួនរបស់ Stock Management" loading="lazy" style="display:block;max-width:100%;height:auto;border-radius:12px;">
+    </section>
+
+    <section id="products-movement-reference" class="step-card">
+      <h2>គំរូបន្ថែម · Products និង New Movement</h2>
+      <p>រក្សា Theme ទឹកក្រូច ផ្ទៃខាងលើជ្រុងមូល និងរបារផ្ទាំងទាំងប្រាំរបស់ Stock Management។ គំរូបន្ថែមបង្ហាញព័ត៌មានដែលត្រូវដាក់ក្នុងកាត Products និង Form New Movement។</p>
+      <ul>
+        <li><strong>Products</strong> មាន Search, Total Value, ប៊ូតុងបន្ថែម និងកាតជាបញ្ជី។ កាតមួយបង្ហាញរូប ឈ្មោះ Category ចំនួនស្តុក តម្លៃមួយឯកតា និងប៊ូតុង Edit / Delete។ Total Value បូក <code>price × stock</code> ពីទំនិញទាំងអស់។</li>
+        <li><strong>New Movement</strong> បើកពីផ្ទាំង Stock IN/OUT។ Form មាន Product dropdown, ជម្រើស Stock IN / Stock OUT, Quantity, Note និង Cancel / Save។ Flutter ផ្ញើ <code>product_id</code>, <code>type</code>, <code>qty</code> និង <code>note</code> ទៅ <code>POST /api/transactions</code>។</li>
+        <li>ពេល Save Movement ជោគជ័យ ទាញបញ្ជី Products និង Transactions ថ្មី ដើម្បីធ្វើបច្ចុប្បន្នភាពស្តុក និងប្រវត្តិ។</li>
+      </ul>
+    </section>
+
+    <section id="lesson-rounded-screen-body" class="step-card">
+      <h2>RoundedScreenBody · ជ្រុងមូលក្នុង Settings</h2>
+      <p>យកទម្រង់ជ្រុងមូលខាងលើពី Dashboard មកប្រើក្នុង Settings។ លំហូរគឺ <code>SettingsScreen</code> ផ្ញើ <code>ListView</code> ចូល <code>RoundedScreenBody</code>។ Widget រួមកាត់ជ្រុង និងដាក់ពណ៌ផ្ទៃ។ ក្នុងកូដដែលបានឆែក Settings នៅប្រើ <code>body: ListView(...)</code>។</p>
+      <h3>១. បង្កើត Widget រួម</h3>
+      <p>ក្នុងថត Flutter បង្កើត <code>lib/widgets/rounded_screen_body.dart</code>។</p>
+      <pre><code>import 'package:flutter/material.dart';
+
+import '../utils/app_theme.dart';
+
+class RoundedScreenBody extends StatelessWidget {
+  const RoundedScreenBody({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+      child: ColoredBox(
+        color: AppColors.background,
+        child: child,
+      ),
+    );
+  }
+}</code></pre>
+      <p>អានថា «ទទួល Widget មួយ។ ដាក់វាលើផ្ទៃប្រផេះស្រាល ហើយកាត់ជ្រុងខាងលើឱ្យមូល»។ <code>required this.child</code> តម្រូវឱ្យអ្នកប្រើបញ្ជូនមាតិកា។ <code>final Widget child</code> រក្សាមាតិកាដែលទទួលបាន។ <code>ClipRRect</code> កាត់ជ្រុងកូនរបស់វា ហើយ <code>ColoredBox</code> ដាក់ <code>AppColors.background</code> ក្រោមមាតិកានោះ។</p>
+      <h3>២. រុំ <code>ListView</code> ក្នុង Settings</h3>
+      <p>ក្នុង <code>lib/screens/settings/settings_screen.dart</code> បន្ថែម import ទាំងពីរនេះ។</p>
+      <pre><code>import '../utils/app_theme.dart';
+import '../widgets/rounded_screen_body.dart';</code></pre>
+      <p>ក្នុង <code>Scaffold</code> ដាក់ <code>backgroundColor: AppColors.primary,</code> មុន <code>appBar</code>។ ប្ដូរ <code>body: ListView(</code> ទៅ <code>body: RoundedScreenBody(</code> ហើយដាក់ <code>child: ListView(</code> នៅបន្ទាត់បន្ទាប់។ រក្សា <code>padding</code>, <code>children</code> និងកាត Management ដែលមានស្រាប់។ ក្រោយ <code>),</code> ដែលបិទ <code>ListView</code> បន្ថែម <code>),</code> មួយទៀតដើម្បីបិទ <code>RoundedScreenBody</code>។</p>
+      <h3>៣. សាកផ្ទាល់</h3>
+      <p>ចុច Settings ហើយមើលជ្រុងឆ្វេង និងស្ដាំពីក្រោម AppBar។ វាគួរមូល ហើយពណ៌ទឹកក្រូចគួរលេចនៅចន្លោះជ្រុង។ ចុច Categories ហើយត្រឡប់មកវិញ ដើម្បីផ្ទៀងផ្ទាត់ថាកាត Management នៅដំណើរការ។</p>
+    </section>
+
+    <section id="lesson-categories-list" class="step-card">
+      <h2>Categories · ជំហានទី ១ ទាញបញ្ជីពី Laravel</h2>
+      <p>លំហូរគឺ <code>GET /api/categories</code> → <code>CategoryService.getCategories()</code> → <code>categoriesProvider</code> → <code>CategoriesScreen</code>។ ជំហាននេះបង្ហាញកាតពណ៌សជាជួរតាមរូបយោង។</p>
+      <h3>១. បង្កើត provider</h3>
+      <p>ក្នុងថត Flutter បង្កើត <code>lib/providers/category_provider.dart</code>៖</p>
+      <pre><code>import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../models/category_model.dart';
+import '../services/category_service.dart';
+
+class _CategoriesNotifier extends AsyncNotifier&lt;List&lt;CategoryModel&gt;&gt; {
+  @override
+  Future&lt;List&lt;CategoryModel&gt;&gt; build() {
+    return CategoryService.getCategories();
+  }
+}
+
+final categoriesProvider =
+    AsyncNotifierProvider&lt;_CategoriesNotifier, List&lt;CategoryModel&gt;&gt;(
+  _CategoriesNotifier.new,
+);</code></pre>
+      <p>អានថា «ពេលអេក្រង់តាមដាន provider នេះ Riverpod បង្កើត Notifier ហើយហៅ <code>build()</code> ដើម្បីយកបញ្ជីប្រភេទពី Service»។ <code>categoriesProvider</code> ស្ថិតនៅក្រៅ class។</p>
+      <h3>២. ភ្ជាប់អេក្រង់</h3>
+      <p>ក្នុង <code>lib/screens/categories/categories_screen.dart</code> បន្ថែម imports ខាងក្រោម។</p>
+      <pre><code>import '../providers/category_provider.dart';
+import '../utils/app_theme.dart';
+import '../widgets/rounded_screen.dart';</code></pre>
+      <p>ក្នុង <code>build()</code> ជំនួស <code>return Scaffold(...)</code> ចាស់ដោយ៖</p>
+      <pre><code>final categories = ref.watch(categoriesProvider);
+
+return Scaffold(
+  backgroundColor: AppColors.primary,
+  appBar: AppBar(title: const Text('Categories')),
+  body: RoundedScreenBody(
+    child: categories.when(
+      loading: () =&gt; const Center(child: CircularProgressIndicator()),
+      error: (error, stackTrace) =&gt;
+          const Center(child: Text('Could not load categories')),
+      data: (items) {
+        if (items.isEmpty) {
+          return const Center(child: Text('No categories yet'));
+        }
+
+        return ListView.separated(
+          padding: const EdgeInsets.all(16),
+          itemCount: items.length,
+          separatorBuilder: (context, index) =&gt; const SizedBox(height: 10),
+          itemBuilder: (context, index) =&gt; Card(
+            color: AppColors.cardBg,
+            margin: EdgeInsets.zero,
+            child: ListTile(title: Text(items[index].name)),
+          ),
+        );
+      },
+    ),
+  ),
+);</code></pre>
+      <p><code>ref.watch</code> តាមដានស្ថានភាពរបស់ provider។ <code>when</code> ជ្រើស Widget តាមការរង់ចាំ កំហុស ឬទិន្នន័យ។ <code>itemCount</code> កំណត់ចំនួនកាត ហើយ <code>items[index].name</code> យកឈ្មោះដែល Laravel ផ្ញើមក។ <code>RoundedScreenBody</code> ប្រើជ្រុងមូលដូច Settings។</p>
+      <h3>៣. សាកផ្ទាល់</h3>
+      <p>ពិនិត្យ <code>GET /api/categories</code> ក្នុង Postman រួចបើក Settings → Categories។ បើ JSON មាន Laptops និង Monitors គួរឃើញកាតទាំងពីរ។ បើបាន <code>[]</code> គួរឃើញ <strong>No categories yet</strong>។ រូបប្រភេទ និងប៊ូតុង + គឺជាជំហានបន្ទាប់។</p>
+    </section>
+
+    <section id="lesson-category-search" class="step-card">
+      <h2>Categories · Search តាមឈ្មោះ</h2>
+      <p>ក្នុង <code>lib/screens/categories/categories_screen.dart</code> ប្រើ <code>ConsumerStatefulWidget</code> ដើម្បីរក្សាអក្សរដែលវាយក្នុង Search។ លំហូរគឺ <code>TextField.onChanged</code> → <code>setState</code> → ចម្រោះបញ្ជីពី <code>categoriesProvider</code> → បង្ហាញកាតដែលត្រូវគ្នា។ ការចម្រោះប្រើបញ្ជីដែលទាញរួច។</p>
+      <h3>១. រក្សាពាក្យស្វែងរក</h3>
+      <p>ប្ដូរប្រកាស <code>CategoriesScreen</code> និងដើម <code>build()</code>។ រក្សាកូដដែលនៅក្នុង <code>build</code>។</p>
+      <pre><code>class CategoriesScreen extends ConsumerStatefulWidget {
+  const CategoriesScreen({super.key});
+
+  @override
+  ConsumerState&lt;CategoriesScreen&gt; createState() =&gt; _CategoriesScreenState();
+}
+
+class _CategoriesScreenState extends ConsumerState&lt;CategoriesScreen&gt; {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    // Keep the existing build code here.
+  }
+}</code></pre>
+      <p><code>ConsumerState</code> មាន <code>ref</code> ស្រាប់។ <code>_query</code> រក្សាពាក្យដែលបានវាយ។</p>
+      <h3>២. ចម្រោះ និងដាក់ Search ជាធាតុដំបូង</h3>
+      <p>ក្នុង <code>data: (items)</code> ជំនួសផ្នែក <code>if (items.isEmpty)</code> មុន <code>return RefreshIndicator</code> ដោយ៖</p>
+      <pre><code>final query = _query.trim().toLowerCase();
+final matches = items
+    .where((item) =&gt; item.name.toLowerCase().contains(query))
+    .toList();</code></pre>
+      <p>ក្នុង <code>ListView.separated</code> កំណត់ <code>itemCount: matches.isEmpty ? 2 : matches.length + 1,</code>។ ក្នុង <code>itemBuilder</code> ជំនួស <code>if (items.isEmpty)</code> ដោយ៖</p>
+      <pre><code>if (index == 0) {
+  return TextField(
+    onChanged: (value) =&gt; setState(() =&gt; _query = value),
+    decoration: InputDecoration(
+      hintText: 'Search category',
+      prefixIcon: const Icon(Icons.search),
+      filled: true,
+      fillColor: AppColors.cardBg,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+    ),
+  );
+}
+
+if (matches.isEmpty) {
+  return Center(
+    child: Text(items.isEmpty ? 'No categories yet' : 'No matching categories'),
+  );
+}
+
+final category = matches[index - 1];</code></pre>
+      <p>ក្នុងកាតដែលមានស្រាប់ ប្ដូរ <code>items[index].name</code> ទៅ <code>category.name</code>។ <code>index == 0</code> ទុកធាតុទីមួយឱ្យ Search។ ដូច្នេះកាតទីមួយនៅ index 1 ក្នុង ListView តែជា index 0 ក្នុង <code>matches</code>។</p>
+      <h3>៣. ពណ៌ប៊ូតុង និងការសាក</h3>
+      <p>Edit ប្រើ <code>color: Colors.blue</code>។ Delete ប្រើ <code>color: AppColors.error</code>។ ពេល <code>onPressed: null</code> Flutter ប្រើពណ៌ប៊ូតុងបិទ។ ក្នុង <code>onRefresh</code> ប្រើ <code>await ref.refresh(categoriesProvider.future);</code> ដើម្បីទាញបញ្ជីថ្មី។ សាកវាយ <code>lap</code> ឬ <code>LAP</code> ហើយផ្ទៀងផ្ទាត់ថា Laptops ចេញដូចគ្នា។ លុបអក្សរទាំងអស់ដើម្បីឃើញបញ្ជីពេញ។</p>
+    </section>
+
+    <section id="lesson-category-widget-methods" class="step-card">
+      <h2>Categories · Method សម្រាប់កាត និង Search</h2>
+      <p>កូដដែលបាន Save ហៅ <code>_buildCategoryCard(category)</code> ដើម្បីសង់កាត។ ជំហានអនុវត្តបន្ទាប់គឺផ្លាស់ <code>return TextField(...);</code> ទាំងមូលពី <code>if (index == 0)</code> ទៅ <code>Widget _buildSearchField()</code> ក្នុង <code>_CategoriesScreenState</code>។</p>
+      <pre><code>if (index == 0) {
+  return _buildSearchField();
+}</code></pre>
+      <p><code>onChanged</code> នៅក្នុង <code>TextField</code> កែ <code>_query</code> ដោយ <code>setState</code>។ សាកវាយ <code>lap</code> ហើយលុបអក្សរវិញ ដើម្បីផ្ទៀងផ្ទាត់ការចម្រោះ។</p>
+    </section>
+
+    <section id="lesson-teacher-add-flow" class="step-card">
+      <h2>គំរូមេរៀនគ្រូ · Add Student ទៅ Add Category</h2>
+      <p>យកលំហូរពីមេរៀនគ្រូមកប្រើក្នុង Stock Management។ ប៊ូតុង + បើក Form តាម named route។ Form ប្រើ <code>GlobalKey&lt;FormState&gt;</code>, <code>TextFormField</code> និង <code>validator</code> ដើម្បីពិនិត្យឈ្មោះមុន Save។</p>
+      <p>ពេលឈ្មោះត្រឹមត្រូវ Form ហៅ method ក្នុង Categories Notifier។ Method នោះប្រើ <code>await CategoryService.createCategory(name)</code> ដើម្បីរង់ចាំ Laravel រក្សាទុកជោគជ័យ រួចហៅ <code>ref.invalidateSelf()</code> ឱ្យបញ្ជីទាញទិន្នន័យថ្មី។</p>
+      <p>ជំហានអនុវត្តដំបូងគឺបង្កើតអេក្រង់ Add Category និងភ្ជាប់ named route ពីប៊ូតុង +។ សាកថាចុចបើក Form និងចុច Back បាន មុនរៀន validation និង Save។</p>
+      <h3>គំរូ Navigation ពីមេរៀនគ្រូ</h3>
+      <p>ផ្នែកនេះទុកសម្រាប់រំលឹករបៀបប្រើ named route។ សម្រាប់ App យើងយកគំនិត Form និង validation មកប្រើ ហើយបើក Add Category ដោយ <code>MaterialPageRoute</code> ដូចផ្លូវ Settings → Categories ដែលមានស្រាប់។</p>
+      <p>លំហូរគឺ <code>IconButton</code> → <code>pushNamed('/categories/add')</code> → <code>MaterialApp.onGenerateRoute</code> → <code>AddCategoryScreen</code>។</p>
+      <p>ក្នុង <code>stock_management/lib/screens/categories/add_category_screen.dart</code> បង្កើតអេក្រង់សម្រាប់សាកការបើក route។</p>
+      <pre><code>import 'package:flutter/material.dart';
+
+class AddCategoryScreen extends StatelessWidget {
+  const AddCategoryScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Add Category')),
+    );
+  }
+}</code></pre>
+      <p>ក្នុង <code>stock_management/lib/main.dart</code> បន្ថែម <code>import 'screens/categories/add_category_screen.dart';</code>។ ក្នុង <code>MaterialApp</code> ដាក់ <code>onGenerateRoute</code> ក្រោយ <code>home: const MainShell(),</code> និងមុន <code>);</code> ដែលបិទ <code>MaterialApp</code>។</p>
+      <pre><code>onGenerateRoute: (settings) {
+  switch (settings.name) {
+    case '/categories/add':
+      return MaterialPageRoute&lt;void&gt;(
+        settings: settings,
+        builder: (context) =&gt; const AddCategoryScreen(),
+      );
+    default:
+      return null;
+  }
+},</code></pre>
+      <p><code>settings.name</code> ជាឈ្មោះផ្លូវដែល Navigator ផ្ញើមក។ <code>switch</code> ជ្រើសផ្លូវដែលត្រូវគ្នា។ <code>builder</code> បង្កើតអេក្រង់ ហើយ <code>return null</code> ប្រាប់ Flutter ថា callback នេះមិនមាន route សម្រាប់ឈ្មោះផ្សេង។</p>
+      <p>ក្នុង <code>stock_management/lib/screens/categories/categories_screen.dart</code> ដាក់ប៊ូតុងនៅក្នុង <code>AppBar</code> ក្រោម <code>title</code>។</p>
+      <pre><code>actions: [
+  IconButton(
+    tooltip: 'Add category',
+    icon: const Icon(Icons.add),
+    onPressed: () {
+      Navigator.of(context, rootNavigator: true)
+          .pushNamed&lt;void&gt;('/categories/add');
+    },
+  ),
+],</code></pre>
+      <p><code>onPressed</code> ដំណើរការពេលចុច +។ <code>rootNavigator: true</code> ផ្ញើឈ្មោះ route ទៅ Navigator កម្រិត <code>MaterialApp</code>។ Save ហើយចុច Settings → Categories → +។ អ្នកគួរឃើញចំណងជើង Add Category ហើយចុច Back គួរត្រឡប់ទៅបញ្ជី Categories។</p>
+    </section>
+
+    <section id="lesson-add-category-validation" class="step-card">
+      <h2>Add Category · Form និងការពិនិត្យឈ្មោះ</h2>
+      <p>ក្នុង <code>stock_management/lib/screens/categories/add_category_screen.dart</code> បង្កើត <code>AddCategoryScreen</code> ជា <code>StatefulWidget</code>។ State រក្សា <code>GlobalKey&lt;FormState&gt;</code>។ ដាក់ <code>TextFormField</code> ក្នុង <code>Form</code> ហើយឱ្យ <code>validator</code> ពិនិត្យឈ្មោះក្រោយ <code>trim()</code>។</p>
+      <p>ក្នុង <code>categories_screen.dart</code> ប៊ូតុងអក្សរ Add ក្នុង <code>AppBar.actions</code> បើក Form តាម <code>Navigator.push</code> និង <code>MaterialPageRoute</code>។ ក្នុង Form ប៊ូតុង Save ហៅ <code>_formKey.currentState?.validate()</code>។</p>
+      <p>សាកចុច Save ដោយទុកឈ្មោះទទេ ឬដាក់តែចន្លោះ។ គួរឃើញសារក្រោមប្រអប់។ វាយ Laptops ហើយសាកម្ដងទៀត សារគួរបាត់។ ការផ្ញើទិន្នន័យទៅ Laravel ជាជំហានបន្ទាប់។</p>
+    </section>
+
+    <section id="lesson-dashboard-extract-scaffold" class="step-card">
+      <h2>Dashboard · បំបែក Scaffold ទៅជា method</h2>
+      <p>ក្នុង <code>stock_management/lib/screens/dashboard/dashboard_screen.dart</code> ប្ដូរក្បាល <code>build(BuildContext context)</code> ចាស់ទៅ <code>Scaffold _buildScaffold()</code>។ ដាក់ <code>@override</code> លើ <code>build()</code> ថ្មីដែលហៅ method នេះ។</p>
+      <pre><code>@override
+Widget build(BuildContext context) {
+  return _buildScaffold();
+}</code></pre>
+      <p><code>build()</code> ហៅ <code>_buildScaffold()</code>។ Method នោះតាមដាន provider ទាំងពីរ និងត្រឡប់ <code>Scaffold</code> ដែលមាន <code>AppBar</code> និង <code>body</code>។ Hot Reload ហើយសាកកាតទាំងបួន Recent Transactions និង Refresh។</p>
+    </section>
+
+    <section id="lesson-add-category-save" class="step-card">
+      <h2>Add Category · Save ឈ្មោះទៅ Laravel</h2>
+      <p>បានឆែកកូដដែលបាន Save។ ក្នុង <code>stock_management/lib/screens/categories/add_category_screen.dart</code> ប៊ូតុង Save ពិនិត្យ Form ប្ដូរ <code>_saving</code> ទៅ <code>true</code> ហៅ Notifier និងស្ដារ <code>_saving</code> ទៅ <code>false</code> ក្នុង <code>finally</code>។ ជំហានអនុវត្តនៅសល់គឺបន្ថែម <code>if (_saving) _buildCoverLoading()</code> ក្រោយ <code>_buildScaffold()</code> ក្នុង <code>Stack.children</code> ហើយដាក់ <code>_buildCoverLoading()</code> ក្នុង State។</p>
+      <pre><code>Widget _buildCoverLoading() {
+  return const Positioned.fill(
+    child: AbsorbPointer(
+      child: ColoredBox(
+        color: Colors.black26,
+        child: Center(child: CircularProgressIndicator()),
+      ),
+    ),
+  );
+}</code></pre>
+      <p>សាក Save ឈ្មោះថ្មីពេល Laravel ដំណើរការ។ រង្វង់វិលគ្រប Form ពេលសំណើនៅរង់ចាំ ហើយបាត់ក្រោយសំណើចប់។ ពេលឃើញសារជោគជ័យ ចុច Back ហើយឆែកឈ្មោះថ្មីក្នុង Categories។</p>
+      <p>តាមរូបគ្រូ <code>build()</code> ត្រឡប់ <code>Stack</code> ដែលមាន <code>_buildScaffold()</code> និង <code>if (_saving) _buildCoverLoading()</code>។ <code>Positioned.fill</code> ឱ្យស្រទាប់ Loading គ្របពេញ Form ហើយ <code>AbsorbPointer</code> ទប់ការចុចឆ្លងទៅ Form។ ប្ដូរ <code>_saving</code> ទៅ <code>true</code> ជាបណ្ដោះអាសន្ន ហើយ Hot Restart ដើម្បីសាករូបរាង។ ស្ដារទៅ <code>false</code> មុនភ្ជាប់ Save។</p>
+      <p>ក្នុង <code>stock_management/lib/providers/categories_provider.dart</code> ដាក់ <code>addCategory</code> ក្រោម <code>build()</code> នៅក្នុង <code>_CategoriesNotifier</code>។</p>
+      <pre><code>Future&lt;void&gt; addCategory(String name) async {
+  await CategoryService.createCategory(name);
+  ref.invalidateSelf();
+}</code></pre>
+      <p>ក្នុង <code>stock_management/lib/screens/categories/add_category_screen.dart</code> import <code>../providers/categories_provider.dart</code>។ Form ប្រើ <code>_formKey</code> ហើយ Field ប្រើ controller ដើម្បីអានឈ្មោះ។ ពេល Save ហៅ <code>validate()</code> រួច <code>await ref.read(categoriesProvider.notifier).addCategory(name)</code>។ <code>ref.read</code> យក Notifier សម្រាប់សកម្មភាពចុចម្តង។ Notifier រង់ចាំ Laravel ផ្ដល់ 201 ទើបធ្វើឱ្យបញ្ជីទាញថ្មី។</p>
+      <p>តាមទម្រង់ក្នុងរូបគ្រូ ប្រើ <code>TextEditingController</code> ភ្ជាប់ទៅ <code>TextFormField.controller</code> ហើយដោះ controller ក្នុង <code>dispose()</code>។ Save ពិនិត្យ <code>validate()</code> រួចអាន <code>_nameController.text.trim()</code> ក្នុង <code>onPressed</code>។</p>
+      <p>ពេលកំពុងផ្ញើ បិទ Save ដើម្បីទប់ការចុចស្ទួន។ ពេលជោគជ័យ បង្ហាញ <code>SnackBar</code> និងលុបអក្សរក្នុងប្រអប់ដោយ <code>_nameController.clear()</code>។ បើបរាជ័យ បង្ហាញសារ និងទុកឈ្មោះក្នុង Form។ ប្រើ <code>mounted</code> មុនកែ UI ក្រោយ <code>await</code> ហើយកំណត់ <code>_saving</code> ទៅ <code>false</code> ក្នុង <code>finally</code>។ សាក Save ឈ្មោះទទេ រួច Save ឈ្មោះថ្មី និងចុច Back ទៅបញ្ជី។</p>
+    </section>
+
+    <section id="lesson-category-gallery" class="step-card">
+      <h2>Add Category · គំរូ Gallery សម្រាប់រំលឹក</h2>
+      <p>សម្រាប់ Feature បច្ចុប្បន្ន ប្រើជំហាន Gallery ខាងក្រោមជាគំរូសម្រាប់ Add Product។ Form Add Category ទទួលតែឈ្មោះ។</p>
+      <p>កូដដែលបាន Save ភ្ជាប់ Save និងបង្ហាញ <code>_buildCoverLoading()</code> ពេល <code>_saving</code> ជា true។ ជំហាន Gallery ប្រើ <code>image_picker</code> ដែលមានក្នុង <code>pubspec.yaml</code> រួច។</p>
+      <p>ក្នុង <code>stock_management/lib/screens/categories/add_category_screen.dart</code> import <code>package:image_picker/image_picker.dart</code>។ ដាក់ field និង method ខាងក្រោមក្នុង State មុន <code>dispose()</code>។</p>
+      <pre><code>XFile? _selectedPhoto;
+
+Future&lt;void&gt; _pickPhoto() async {
+  final photo = await ImagePicker().pickImage(source: ImageSource.gallery);
+  if (!mounted || photo == null) return;
+  setState(() =&gt; _selectedPhoto = photo);
+}</code></pre>
+      <p>ដាក់ <code>OutlinedButton.icon</code> ដែលមាន <code>onPressed: _saving ? null : _pickPhoto</code> ពីលើ <code>TextFormField</code> ក្នុង <code>ListView.children</code>។ ដាក់ label <code>Text(_selectedPhoto?.name ?? 'Add Photo')</code>។</p>
+      <p>សាកចុច Add Photo ហើយជ្រើសរូបមួយ។ ឈ្មោះឯកសារគួរបង្ហាញលើប៊ូតុង។ បើបិទ Gallery ដោយគ្មានរូបថ្មី រក្សាជម្រើសមុន។ ជំហាននេះរក្សារូបក្នុង State សម្រាប់បង្ហាញក្នុង Form។ ការផ្ញើឯកសារទៅ Laravel ជាជំហានបន្ទាប់។</p>
+    </section>
+
+    <section id="lesson-drop-category-image-url" class="step-card">
+      <h2>Category · ដក image_url</h2>
+      <p>បានកែ Category API និង Flutter រួច ហើយបំពេញ migration <code>2026_12_20_003611_drop_image_url_from_categories_table.php</code>។ PHP lint ផ្ទៀងផ្ទាត់ syntax របស់ឯកសារទាំងបីដែលបានកែ។</p>
+      <ol>
+        <li>ដក <code>image_url</code> ពី validation និងទិន្នន័យក្នុង <code>CategoryController.store()</code> និង <code>update()</code> ហើយទុកតែ <code>name</code> ក្នុង <code>Category.$fillable</code>។</li>
+        <li>ដក <code>imageUrl</code> ពី Flutter <code>CategoryModel</code> និង <code>CategoryService</code>។</li>
+        <li>បង្កើត migration ថ្មីសម្រាប់តារាង <code>categories</code>។ ក្នុង <code>up()</code> ប្រើ <code>$table-&gt;dropColumn('image_url');</code>។ ក្នុង <code>down()</code> បង្កើត field វិញដោយ <code>$table-&gt;string('image_url', 500)-&gt;nullable();</code>។</li>
+      </ol>
+      <p>មុនរត់ migration ផ្ទៀងផ្ទាត់ថា API អាចបង្កើត និងកែ Category ដោយប្រើឈ្មោះ។ ការរត់ migration នឹងលុបតម្លៃ URL ចាស់ពី <code>categories</code>។ Rollback បង្កើត column វិញដោយមានតម្លៃទទេ។</p>
+    </section>
+
+    <section id="lesson-category-add-fab" class="step-card">
+      <h2>Categories · ប៊ូតុង Add អណ្ដែត</h2>
+      <p>ក្នុង <code>stock_management/lib/screens/categories/categories_screen.dart</code> ផ្លាស់ប៊ូតុង Add ពី <code>AppBar.actions</code> ទៅ <code>Scaffold.floatingActionButton</code>។ ពេលចុច បើក <code>AddCategoryScreen</code> តាម <code>Navigator.push</code> ដដែល។</p>
+      <pre><code>floatingActionButton: FloatingActionButton(
+  tooltip: 'Add category',
+  backgroundColor: AppColors.primary,
+  foregroundColor: Colors.white,
+  shape: const CircleBorder(),
+  onPressed: () {
+    Navigator.of(context).push(
+      MaterialPageRoute&lt;void&gt;(
+        builder: (context) =&gt; const AddCategoryScreen(),
+      ),
+    );
+  },
+  child: const Icon(Icons.add),
+),</code></pre>
+      <p>សាកពី Settings → Categories។ ប៊ូតុង + គួរចេញខាងក្រោមស្ដាំ ហើយបើក Form Add Category ពេលចុច។</p>
+    </section>
+
+    <section id="lesson-category-edit" class="step-card">
+      <h2>Categories · Edit និង Save ទៅ Laravel</h2>
+      <p>ប៊ូតុង + ដែលបាន Save បើក <code>AddCategoryScreen()</code>។ ប៊ូតុង Edit នឹងបើក Form ដដែលដោយផ្ញើ <code>category</code> ដែលបានជ្រើស។</p>
+      <p>ក្នុង <code>lib/providers/categories_provider.dart</code> ដាក់ method នេះក្នុង Notifier ក្រោម <code>addCategory()</code>។</p>
+      <pre><code>Future&lt;void&gt; updateCategory(int id, String name) async {
+  await CategoryService.updateCategory(id, name);
+  ref.invalidateSelf();
+}</code></pre>
+      <p>ក្នុង <code>lib/screens/categories/add_category_screen.dart</code> import <code>../models/category_model.dart</code>។ បន្ថែម <code>final CategoryModel? category;</code> និងប្ដូរ constructor ទៅ <code>const AddCategoryScreen({super.key, this.category});</code>។ បន្ទាប់ពី <code>super.initState()</code> កំណត់ <code>_nameController.text = widget.category?.name ?? '';</code>។ ពេលមាន Category បង្ហាញចំណងជើង Edit Category។</p>
+      <p>ក្នុង <code>try</code> របស់ Save បើ <code>widget.category</code> ទទេ ហៅ <code>addCategory(name)</code> ដូចមុន។ បើមាន Category ហៅ <code>updateCategory(category.id, name)</code> ហើយក្រោយជោគជ័យបិទ Form ដើម្បីទៅបញ្ជី។ ប្រើ <code>mounted</code> ក្រោយ <code>await</code> និងរក្សា <code>finally</code> សម្រាប់បិទ Loading។</p>
+      <p>ក្នុង <code>lib/screens/categories/categories_screen.dart</code> ដក <code>const</code> ពី <code>Column</code> របស់ icon ទាំងពីរ ហើយភ្ជាប់ Edit ទៅ <code>AddCategoryScreen(category: category)</code> តាម <code>Navigator.push</code>។ សាកចុច Edit ផ្ទៀងផ្ទាត់ថាឃើញឈ្មោះចាស់ រួចកែឈ្មោះ ហើយ Save។ បញ្ជីគួរបង្ហាញឈ្មោះថ្មីលើ Category ដែលមាន id ដដែល។</p>
+    </section>
+
+    <section id="lesson-category-delete" class="step-card">
+      <h2>Categories · បញ្ជាក់មុន Delete</h2>
+      <p>បានឆែកកូដដែលបាន Save ថា <code>await notifier.deleteCategory(category.id)</code> ស្ថិតក្នុង <code>if (confirmed == true)</code>។ រក្សាលក្ខខណ្ឌនេះពេលបន្ថែម <code>try / catch / finally</code>។ បើ callback ត្រឡប់ <code>false</code> ឬ <code>null</code> ត្រូវចប់មុនផ្ញើសំណើ Delete។</p>
+      <p>តាមគំរូគ្រូ បង្កើត <code>stock_management/lib/utils/delete_message.dart</code> សម្រាប់អនុគមន៍ <code>showDeleteConfirmation</code>។ វាទទួល <code>context</code> និងសារបញ្ជាក់ រួចត្រឡប់ <code>Future&lt;bool?&gt;</code> ពី <code>showDialog&lt;bool&gt;</code>។ Cancel ត្រឡប់ <code>false</code>, Delete ត្រឡប់ <code>true</code>, ហើយ Back អាចត្រឡប់ <code>null</code>។ អេក្រង់ហៅ Notifier ក្រោយបាន <code>true</code>។</p>
+      <p>ក្នុង <code>lib/providers/categories_provider.dart</code> បន្ថែម <code>deleteCategory(int id)</code> ក្នុង Notifier។ រង់ចាំ <code>CategoryService.deleteCategory(id)</code>។ ពេលជោគជ័យ <code>ref.invalidate(productsProvider)</code>, <code>ref.invalidate(transactionsProvider)</code> និង <code>ref.invalidateSelf()</code> ធ្វើឱ្យបញ្ជីទាំងបីទាញឡើងវិញ។</p>
+      <p>ក្នុង <code>lib/screens/categories/categories_screen.dart</code> ប្រើ <code>showDialog&lt;bool&gt;</code> ដើម្បីបង្ហាញឈ្មោះ Category និងប្រាប់ថាទំនិញនិងប្រវត្តិស្តុកដែលភ្ជាប់នឹងត្រូវលុបផង។ ប៊ូតុង Cancel ត្រឡប់ <code>false</code> ហើយ Delete ត្រឡប់ <code>true</code>។ ហៅ Notifier តែពេលបាន <code>true</code> និងអេក្រង់នៅ <code>mounted</code>។</p>
+      <p>ប្រើ <code>_deleting</code> ដើម្បីបិទប៊ូតុង Delete ពេលសំណើកំពុងរង់ចាំ និងស្ដារវាក្នុង <code>finally</code>។ សាក Cancel មុន ហើយផ្ទៀងផ្ទាត់បញ្ជី។ សាក Delete លើ Category សាកល្បងមួយដែលគ្មានទំនិញភ្ជាប់។</p>
+    </section>
+
+    <section id="lesson-products-live-list" class="step-card">
+      <h2>Products · បញ្ជីពី Laravel</h2>
+      <p>រូបគំរូបន្ថែមបង្ហាញ Search និង Total Value នៅលើបញ្ជីកាតទទឹងពេញ។ កាតមួយមានកន្លែងរូបទំនិញ ឈ្មោះ ប្រភេទ ចំនួនស្តុក តម្លៃ និង Edit / Delete។ ប៊ូតុង + ស្ថិតខាងក្រោមស្ដាំ។ App ប្រើ Theme ទឹកក្រូច និងជ្រុងមូលរបស់ Stock Management។</p>
+      <p>បង្កើត <code>stock_management/lib/screens/products/products_screen.dart</code>។ លំហូរគឺ Laravel → <code>ProductService.getProduct()</code> → <code>productsProvider</code> → កាត Products មួយជួរម្ដង។</p>
+<pre><code>import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../providers/product_provider.dart';
+import '../utils/app_theme.dart';
+import '../widgets/rounded_screen.dart';
+
+class ProductsScreen extends ConsumerWidget {
+  const ProductsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final products = ref.watch(productsProvider);
+
+    return Scaffold(
+      backgroundColor: AppColors.primary,
+      appBar: AppBar(title: const Text('Products')),
+      body: RoundedScreenBody(
+        child: products.when(
+          loading: () =&gt; const Center(child: CircularProgressIndicator()),
+          error: (error, stackTrace) =&gt;
+              const Center(child: Text('Could not load products')),
+          data: (items) {
+            if (items.isEmpty) {
+              return const Center(child: Text('No products yet'));
+            }
+
+            return ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: items.length,
+              separatorBuilder: (context, index) =&gt; const SizedBox(height: 10),
+              itemBuilder: (context, index) {
+                final product = items[index];
+                return Card(
+                  color: AppColors.cardBg,
+                  margin: EdgeInsets.zero,
+                  child: ListTile(
+                    title: Text(product.name),
+                    subtitle: Text(
+                      '${product.category?.name ?? 'Uncategorized'}\n'
+                      'Quantity: ${product.stock}',
+                    ),
+                    trailing: Text('USD ${product.price.toStringAsFixed(2)}'),
+                  ),
+                );
+              },
+            );
+          },
+        ),
+      ),
+    );
+  }
+}</code></pre>
+      <p>ក្នុង <code>main_shell.dart</code> បន្ថែម <code>import 'products_screen.dart';</code>។ ប្ដូរផ្ទាំង Products ទៅ <code>_tab('Products', Icons.inventory_2, const ProductsScreen()),</code>។</p>
+      <p>ចុច Products ហើយផ្ទៀងផ្ទាត់ឈ្មោះ ស្តុក និងតម្លៃជាមួយ <code>GET /api/products</code> ក្នុង Postman។ បើបញ្ជីទទេ គួរឃើញ No products yet។</p>
+    </section>
+
+    <section id="lesson-product-list-image" class="step-card">
+      <h2>Products · រូបទំនិញក្នុងកាត</h2>
+      <p>ក្នុង <code>stock_management/lib/screens/products/products_screen.dart</code> ដាក់ method នេះក្នុង <code>ProductsScreen</code> ក្រោយ <code>build()</code>។ ក្នុង <code>ListTile</code> ដាក់ <code>leading: _buildProductImage(product.imageUrl),</code> មុន <code>title</code>។</p>
+      <pre><code>Widget _buildProductImage(String? imageUrl) {
+  final url = imageUrl?.trim();
+  const placeholder = ColoredBox(
+    color: AppColors.background,
+    child: Center(child: Icon(Icons.image_outlined)),
+  );
+
+  return ClipRRect(
+    borderRadius: BorderRadius.circular(8),
+    child: SizedBox.square(
+      dimension: 44,
+      // Keep a placeholder when the product has no image.
+      child: url == null || url.isEmpty
+          ? placeholder
+          : Image.network(
+              url,
+              fit: BoxFit.cover,
+              // Keep the card layout stable if the image fails to load.
+              errorBuilder: (context, error, stackTrace) => placeholder,
+            ),
+    ),
+  );
+}</code></pre>
+      <p><code>ProductModel.imageUrl</code> អានពី <code>image_url</code> របស់ Laravel។ ពេលគ្មាន URL ឬទាញរូបបរាជ័យ កាតបង្ហាញ icon ជំនួស។ សាកលើទំនិញមាន URL និងទំនិញដែលគ្មាន URL។</p>
+    </section>
+
+    <footer>
+      រៀបចំដោយ Senior Tech Lead Mentorship • Updated automatically after each lesson
+    </footer>
+  </div>
+  <section>
+    <h2>Dashboard · កាត Products</h2>
+    <p>ក្នុង <code>stock_management/lib/screens/dashboard/dashboard_screen.dart</code>, <code>ProductService.getProduct()</code> ទាញបញ្ជីទំនិញពី <code>GET /api/products</code>។</p>
+    <p><code>FutureBuilder</code> ផ្ញើ <code>snapshot</code> ទៅ <code>builder</code> ដើម្បីបង្ហាញរង្វង់រង់ចាំ សារកំហុស ឬរាប់ចំនួនទំនិញដោយ <code>snapshot.requireData.length</code>។</p>
+    <p>បានពិនិត្យកូដក្នុងគម្រោង។ ពេលសាកល្បងផ្ទាល់ លេខលើកាតគួរស្មើនឹងចំនួនធាតុក្នុងបញ្ជីពី API។</p>
+  </section>
+  <section>
+    <h2>Dashboard · ជួរ Products និង Low Stock</h2>
+    <p>ក្នុង <code>stock_management/lib/screens/dashboard/dashboard_screen.dart</code>, <code>Row</code> និង <code>Expanded</code> រៀបកាត <code>_summaryCard</code> ពីរឱ្យមានទទឹងស្មើគ្នា។</p>
+    <p><code>products.where((product) =&gt; product.stock &lt;= 5).length</code> រាប់ទំនិញដែលនៅសល់ពី ០ ដល់ ៥ ឯកតា។ បានពិនិត្យកូដក្នុងគម្រោង ហើយរូបរាងលើអេក្រង់នៅរង់ចាំការផ្ទៀងផ្ទាត់។</p>
+  </section>
+  <section>
+    <h2>Dashboard · Stock IN និង Stock OUT</h2>
+    <p>ក្នុង <code>stock_management/lib/screens/dashboard/dashboard_screen.dart</code>, <code>FutureBuilder</code> មួយទទួលលទ្ធផល Products និង Transactions។ សំណើទាំងពីរចាប់ផ្តើមជាមួយគ្នា ហើយ <code>.wait</code> រង់ចាំទាំងពីរចប់សិន។ <code>final (products, transactions) = snapshot.requireData;</code> យកបញ្ជីទាំងពីរចេញពីលទ្ធផលរួម មុនបង្ហាញកាតទាំងបួន។</p>
+    <p><code>GET /api/transactions</code> ផ្ញើបញ្ជីប្រតិបត្តិការ។ <code>where</code> ជ្រើសតាម <code>type</code> ហើយ <code>fold</code> បូក <code>qty</code>។ បើ IN មាន ១០ និង OUT មាន ៣ កាតគួរបង្ហាញ +10 និង -3។</p>
+  </section>
+  <section>
+    <h2>Dashboard · បំបែកជួរ Products</h2>
+    <p>ក្នុង <code>stock_management/lib/screens/dashboard/dashboard_screen.dart</code>, <code>builder</code> យកបញ្ជីពី <code>snapshot.requireData</code> ហើយប្រគល់ទៅ <code>_buildProductRow(products)</code>។ Method នេះរាប់ស្តុកទាប និងហៅ <code>_summaryCard</code> ពីរដង។</p>
+  </section>
+  <section>
+    <h2>Dashboard · ប្រើ builder រួម</h2>
+    <p>ក្នុង <code>stock_management/lib/screens/dashboard/dashboard_screen.dart</code>, <code>_buildCards(_products, _buildProductRow)</code> ផ្ញើសំណើ Products និង method សង់ជួរ។ ពេលបានទិន្នន័យ <code>buildRow(snapshot.requireData)</code> ផ្ញើបញ្ជីទៅ <code>_buildProductRow</code>។</p>
+  </section>
+  <section>
+    <h2>Dashboard · តម្រឹមជួរ Stock IN / OUT</h2>
+    <p>ក្នុង <code>_buildStockRow</code>, កាតទាំងពីរប្រើ <code>Expanded</code> ដើម្បីចែកទទឹងស្មើគ្នា។ <code>SizedBox(width: 10)</code> ទុកចន្លោះផ្ដេកឱ្យត្រូវនឹងជួរ Products។</p>
+  </section>
+  <section>
+    <h2>Dashboard · កាតសង្ខេបក្នុង Grid</h2>
+    <p>Dashboard តាមដាន <code>productsProvider</code> និង <code>transactionsProvider</code>។ ពេលបញ្ជីទាំងពីរមកដល់ <code>_buildSummaryGrid</code> គណនាលេខ និងរៀបកាត Products, Low Stock, Stock IN និង Stock OUT ជា Grid ២ × ២។</p>
+  </section>
+  <section>
+    <h2>Dashboard · Refresh បញ្ជីទាំងពីរ</h2>
+    <p>ប៊ូតុង Refresh និងការអូសចុះហៅ <code>_refreshDashboard</code>។ <code>ref.refresh</code> ទាញបញ្ជីថ្មីពី provider នីមួយៗ ហើយ <code>Future.wait</code> រង់ចាំសំណើទាំងពីរ។ បានឆែកការភ្ជាប់ក្នុងកូដដែលបាន Save។</p>
+  </section>
+  <section>
+    <h2>Dashboard · កំហុសពេល Refresh</h2>
+    <p><code>_refreshDashboard</code> រង់ចាំសំណើទាំងពីរ។ បើសំណើណាមួយបរាជ័យ <code>catch</code> បង្ហាញ <code>SnackBar</code> ពេល Dashboard នៅបើក។ <code>TransactionModel.fromJson</code> អានកាលបរិច្ឆេទពី <code>created_at</code> ដែល Laravel ផ្ញើមក។</p>
+  </section>
+  <section>
+    <h2>Dashboard · Recent Transactions</h2>
+    <p><code>_buildRecentTransactions</code> យកប្រតិបត្តិការ ៥ ដំបូង។ វាផ្គូផ្គង <code>productId</code> ទៅ <code>ProductModel.id</code> ដើម្បីយករូបទំនិញ។ ប្រអប់រូបនៅទទេពេល Product គ្មានរូប ឬទាញរូបបរាជ័យ។</p>
+  </section>
+  <section>
+    <h2>Dashboard · ផ្ទៃមាតិកាជ្រុងមូល</h2>
+    <p>ក្នុង <code>stock_management/lib/screens/dashboard/dashboard_screen.dart</code> កំណត់ <code>Scaffold.backgroundColor</code> ជា <code>AppColors.primary</code>។ រុំផ្ទៃមាតិកាដោយ <code>ClipRRect</code> និង <code>BorderRadius.vertical(top: Radius.circular(20))</code>។ <code>ColoredBox</code> ដាក់ពណ៌ប្រផេះស្រាលក្នុងផ្ទៃដែលបានកាត់ជ្រុង ហើយរបារទឹកក្រូចលេចនៅចន្លោះជ្រុងខាងលើ។</p>
+  </section>
+  <section id="lesson-product-edit-delete">
+    <h2>Products · Add, Edit និង Delete</h2>
+    <ol>
+      <li>ក្នុង <code>stock_management/lib/screens/products/products_screen.dart</code> ប៊ូតុង + បើក Form ទទេ។ ប៊ូតុង Edit ផ្ញើ <code>ProductModel</code> របស់កាតទៅ <code>ProductFormScreen(product: product)</code>។</li>
+      <li>ក្នុង <code>stock_management/lib/screens/products/product_form_screen.dart</code> Form យកតម្លៃចាស់ពី Product និងយកជម្រើស Category ពី <code>categoriesProvider</code>។ ពេលចុច Save វាពិនិត្យទិន្នន័យមុន បង្ហាញរង្វង់វិល រួចរង់ចាំលទ្ធផលពី <code>ref.read(productsProvider.notifier).saveProduct(...)</code>។ អានថា «យក Notifier ដែលគ្រប់គ្រងបញ្ជី Products មកហៅ method រក្សាទុក»។</li>
+      <li>ក្នុង <code>stock_management/lib/providers/product_provider.dart</code> បើគ្មាន <code>id</code> Notifier ហៅ Service ឱ្យធ្វើ POST។ បើមាន <code>id</code> វាធ្វើ PUT លើទំនិញនោះ។ ក្រោយ Laravel ឆ្លើយជោគជ័យ <code>ref.invalidateSelf()</code> ឱ្យ Riverpod ទាញបញ្ជីថ្មី។</li>
+      <li>ប៊ូតុង Delete ហៅ <code>showDeleteConfirmation()</code> ដែល Categories ក៏ប្រើដែរ។ មានតែចម្លើយ <code>true</code> ទើបបន្តផ្ញើ DELETE។ បន្ទាប់ពីជោគជ័យ ទាញ Products និង Transactions ថ្មី ព្រោះការលុបទំនិញលុបប្រវត្តិស្តុករបស់វាផង។</li>
+    </ol>
+    <p>សាកជាមួយទំនិញសាកល្បងមួយ។ កែឈ្មោះ រួចពិនិត្យថាកាតប្ដូរឈ្មោះ។ ចុច Delete រួច Cancel ម្តង ដើម្បីពិនិត្យថាកាតនៅដដែល។ បន្ទាប់មកបញ្ជាក់ការលុប ហើយពិនិត្យថាកាតបាត់។</p>
+  </section>
+  <section id="lesson-product-photo-gallery">
+    <h2>Product Photo · ជំហានទី ១ ជ្រើសរូបពី Gallery</h2>
+    <p>វាយផ្ទាល់ក្នុង <code>stock_management/lib/screens/products/product_form_screen.dart</code>។ <code>image_picker</code> មានស្រាប់ក្នុង <code>pubspec.yaml</code>។ លំហូរគឺ ចុច Add Photo → ជ្រើសឯកសារ → អានរូបជា bytes → បង្ហាញ Preview ក្នុង Form។</p>
+    <ol>
+      <li>នាំចូល <code>dart:typed_data</code> និង <code>package:image_picker/image_picker.dart</code>។ ក្នុង <code>_ProductFormScreenState</code> បន្ថែម <code>Uint8List? _photoBytes;</code> ដើម្បីទុករូបដែលជ្រើស។</li>
+      <li>បន្ថែម method <code>_pickPhoto()</code> មុន <code>_save()</code>។</li>
+    </ol>
+    <pre><code>Future&lt;void&gt; _pickPhoto() async {
+  try {
+    final photo = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (photo == null) return;
+
+    final bytes = await photo.readAsBytes();
+    if (!mounted) return;
+
+    // Update the preview with the selected photo.
+    setState(() =&gt; _photoBytes = bytes);
+  } catch (_) {
+    if (mounted) showSnackBar(context, 'Could not open photo');
+  }
+}</code></pre>
+    <p>ខ្ចប់ <code>Container</code> រូបនៅក្រោម Product Photo ក្នុង <code>InkWell(onTap: _pickPhoto, child: ...)</code>។ កំណត់ <code>final photoBytes = _photoBytes;</code> ក្នុង <code>_buildScaffold()</code>។ ក្នុង <code>Container.child</code> បង្ហាញ <code>Image.memory(photoBytes, fit: BoxFit.contain)</code> បើ <code>photoBytes != null</code>។ បើគ្មានរូបថ្មី បង្ហាញរូប Network ឬ placeholder ដែលមានស្រាប់។ នៅ placeholder ដាក់អក្សរ Add Photo ក្រោម icon។</p>
+    <p>សាកលើ Android emulator ក្នុង Add Product និង Edit Product។ ជ្រើសរូបពី Gallery ហើយពិនិត្យថា Preview ប្ដូរ។ បើក Gallery ម្ដងទៀត រួច Cancel ហើយពិនិត្យថារូបមុននៅដដែល។ ក្នុងកូដពិត Form ទុកទាំង <code>XFile</code> សម្រាប់ផ្ញើ និង bytes សម្រាប់ Preview។</p>
+    <h3>ជំហានទី ២ · Upload ពេល Save</h3>
+    <ol>
+      <li><code>product_form_screen.dart</code> ផ្ញើ <code>photo: _photo</code> ទៅ <code>productsProvider.notifier</code> ពេលចុច Save។ អានថា «យកឯកសាររូបដែលបានជ្រើសមកផ្ញើជាមួយព័ត៌មានទំនិញ»។</li>
+      <li><code>product_service.dart</code> ផ្ញើ fields និងឯកសារ <code>image</code> ក្នុង <code>MultipartRequest</code> តែមួយ។ ពេល Edit វាផ្ញើ POST ជាមួយ <code>_method: PUT</code> ដើម្បីឱ្យ PHP អានឯកសារ និង Laravel ហៅ <code>update()</code>។ ពេលគ្មានរូបថ្មី Form ប្រើ JSON ដូចមុន។</li>
+      <li><code>ProductController.php</code> ពិនិត្យ JPG, PNG ឬ WebP រហូតដល់ 2 MB រួចទុកឯកសារក្នុង <code>product-photos</code> លើ Laravel local disk និងទុក URL ក្នុង <code>image_url</code>។ <code>ProductModel</code> ផ្គុំ URL នោះជាមួយ API host ដែល app កំពុងប្រើ។</li>
+      <li>សាក Save ទំនិញមានរូប ហើយត្រឡប់មក Products។ រូបគួរនៅតែឃើញក្រោយបិទបើក app។ សាក Edit ឈ្មោះដោយមិនជ្រើសរូបថ្មី ហើយពិនិត្យថារូបចាស់នៅដដែល។ បន្ទាប់មកសាកជ្រើសរូបថ្មី និង Save ដើម្បីផ្ទៀងផ្ទាត់ថាកាតប្ដូររូប។</li>
+    </ol>
+  </section>
+  <section id="lesson-search-products">
+    <h2>Products · ស្វែងរកតាមឈ្មោះ</h2>
+    <p>បើក <code>lib/widgets/inventory_search_field.dart</code> ក្នុង Flutter។ Categories និង Products ប្រើ widget តែមួយ ហើយផ្ដល់ <code>hintText</code> និង <code>onChanged</code> រៀងៗខ្លួន។</p>
+    <p>ក្នុង <code>lib/screens/products/products_screen.dart</code> ពេលវាយអក្សរ <code>onChanged</code> ផ្ញើអត្ថបទមកទុកក្នុង <code>_query</code> ហើយ <code>setState</code> ឱ្យបញ្ជីគូរឡើងវិញ។ <code>trim().toLowerCase()</code> ដកចន្លោះនៅដើម និងចុង រួចបម្លែងទៅអក្សរតូច។ <code>contains(query)</code> ទុកតែទំនិញដែលឈ្មោះមានពាក្យនោះ។ បញ្ជីសម្រាប់ត្រងមកពី <code>productsProvider</code>។</p>
+    <p>សាកវាយ <code> asus </code> បើមានទំនិញឈ្មោះ Laptop ASUS។ វាយឈ្មោះដែលគ្មាន ដើម្បីឃើញ No matching products រួចលុបអត្ថបទស្វែងរក ដើម្បីឃើញបញ្ជីទាំងមូលវិញ។</p>
+  </section>
+  <section id="lesson-stock-movement">
+    <h2>Stock Movement · បញ្ជី និង Form IN/OUT</h2>
+    <p>ក្នុង <code>stock_management/lib/screens/</code> ឯកសារស្ថិតក្នុងថត <code>categories/</code>, <code>dashboard/</code>, <code>products/</code>, <code>movements/</code>, <code>reports/</code> និង <code>settings/</code>។ <code>main_shell.dart</code> ភ្ជាប់អេក្រង់ទៅរបារផ្ទាំង។</p>
+    <ol>
+      <li><code>movements/movements_screen.dart</code> ប្រើ <code>ref.watch(transactionsProvider)</code> ដើម្បីអាន និងតាមដានបញ្ជី Stock Movement។ Search ត្រងតាមឈ្មោះទំនិញ ហើយប៊ូតុង + បើក Form ថ្មី។</li>
+      <li><code>movements/new_movement_screen.dart</code> អាន Products សម្រាប់ Dropdown។ ជ្រើស Product, Entry ឬ Exit រួចបញ្ចូល Quantity និង Note។ ពេលចុច Save វាហៅ <code>ref.read(transactionsProvider.notifier).addMovement(...)</code>។ អានថា «យក Notifier មកផ្ញើប្រតិបត្តិការស្តុកថ្មី»។</li>
+      <li><code>TransactionService</code> ផ្ញើ <code>POST /api/transactions</code>។ Laravel ចាក់សោជួរទំនិញពេលពិនិត្យស្តុក ដក ឬបូកស្តុក និងកត់ប្រវត្តិក្នុង database transaction តែមួយ។ បើ OUT ច្រើនជាងស្តុក API ត្រឡប់សារ Insufficient stock។</li>
+      <li>ក្រោយ Save ជោគជ័យ Riverpod ទាញ Products និង Transactions ឡើងវិញ ដើម្បីបង្ហាញស្តុក និងប្រវត្តិថ្មី។</li>
+    </ol>
+    <p>សាកជាមួយទំនិញដែលមានស្តុក 10។ កត់ Entry 3 គួរឃើញ 13 និង +3។ កត់ Exit 2 គួរឃើញ 11 និង −2។ សាក Exit 12 គួរឃើញ Insufficient stock ស្តុកនៅ 11 ហើយគ្មានកាតប្រវត្តិថ្មី។</p>
+  </section>
+  <section id="lesson-selection-sheet">
+    <h2>ជ្រើស Category និង Product ពីបញ្ជីដែលមាន Search</h2>
+    <p>ក្នុង Flutter <code>lib/widgets/inventory_selection_field.dart</code> បើក <code>showModalBottomSheet&lt;int&gt;</code> ពេលចុច field។ ផ្ទាំងត្រងតាមឈ្មោះ ហើយពេលជ្រើស <code>Navigator.pop(option.id)</code> ផ្ញើ ID ត្រឡប់ទៅ Form។ បិទដោយ × រក្សាជម្រើសពីមុន។</p>
+    <p><code>screens/products/product_form_screen.dart</code> ផ្ញើ Categories ចូល។ <code>screens/movements/new_movement_screen.dart</code> ផ្ញើ Products និងចំនួនស្តុកចូល។ សាកវាយឈ្មោះមួយ ចុចជ្រើស ហើយពិនិត្យថាឈ្មោះលេចក្នុង Form។ បើកផ្ទាំងម្ដងទៀត រួចចុច × ដើម្បីពិនិត្យថាជម្រើសនៅដដែល។</p>
+  </section>
+  <section id="lesson-dashboard-reports">
+    <h2>Dashboard និង Reports · សរុបស្តុកពី Laravel</h2>
+    <p><code>inventoryOverviewProvider</code> រង់ចាំ Products, Categories និង Transactions ពី provider ដែលមានស្រាប់។ Dashboard និង Reports ប្រើលទ្ធផលរួម។ តម្លៃស្តុកសរុបគឺផលបូក <code>price × stock</code>។ តម្លៃមធ្យមក្នុងមួយឯកតាគឺតម្លៃសរុបចែកនឹងចំនួនឯកតាសរុប។ Most valuable product គិតពីតម្លៃស្តុកសរុបរបស់ទំនិញមួយមុខ។</p>
+    <p>Quick Access ហៅ <code>PersistentTabController.jumpToTab()</code> ដើម្បីប្ដូរទៅផ្ទាំង Products ឬ IN/OUT។ ក្រោម Summary, <code>_buildRecentTransactions()</code> បង្ហាញប្រតិបត្តិការថ្មីបំផុត ៥ និងផ្គូផ្គងរូបដោយ <code>productId</code>។ Reports រៀប Category តាមតម្លៃស្តុក និងបង្ហាញចលនាស្តុកថ្មីៗ។ Export សរសេរ CSV ទៅ Documents របស់ app និងផ្ដល់ប៊ូតុង Copy CSV។</p>
+    <p>សាកទំនិញពីរមុខ តម្លៃ $10 ចំនួន 10 និងតម្លៃ $18 ចំនួន 18។ Dashboard គួរបង្ហាញ 28 units, $424.00 សរុប និង $15.14 ក្នុងមួយឯកតា។ Reports គួរបង្ហាញតម្លៃសរុបដូចគ្នា។ សាកបើក Current Stock ហើយពិនិត្យជួរទិន្នន័យក្នុង CSV។</p>
+  </section>
+  <section id="lesson-settings-layout">
+    <h2>Settings · កាត និងផ្លូវចូលទៅមុខងារ</h2>
+    <p><code>lib/screens/settings/settings_screen.dart</code> រៀបក្រុមជាកាត Profile &amp; Subscription, Language, Management និង Data Management។ Categories បើកបញ្ជីគ្រប់គ្រង Categories។ Export Data to CSV បើក <code>ReportsScreen(exportOnly: true)</code> ដើម្បីប្រើជម្រើសនាំចេញដែលមានស្រាប់។</p>
+    <p>English ជាភាសាបច្ចុប្បន្ន។ Profile, Subscriptions, Locations និងការប្ដូរទៅភាសាខ្មែរមិនទាន់មានការអនុវត្តនៅក្នុង app។ សាកចុច Categories និង Export Data to CSV រួចចុច Back ដើម្បីត្រឡប់ទៅ Settings។</p>
+  </section>
+  <section id="lesson-actions-and-stock">
+    <h2>ពណ៌ប៊ូតុង និងលំហូរ Add Product / Stock IN</h2>
+    <p><code>lib/utils/app_theme.dart</code> កំណត់ពណ៌ទឹកក្រូចសម្រាប់ប៊ូតុងសកម្មភាព និងប៊ូតុង + រួមគ្នា។ ការលុបប្រើពណ៌ក្រហម។</p>
+    <p><strong>Add Product</strong> បង្កើតជួរថ្មីក្នុង <code>products</code>។ Initial stock កំណត់ចំនួនចាប់ផ្ដើម ហើយការបង្កើតនោះមិនកត់ Stock IN ក្នុងប្រវត្តិទេ។ <strong>Stock IN</strong> ជ្រើស Product ដែលមានស្រាប់ បូកស្តុក និងកត់ចលនាក្នុង <code>stock_transactions</code>។ ឧទាហរណ៍ បង្កើត Laptop ជាមួយ Initial stock = 0 រួចកត់ Stock IN = 10 នោះស្តុកសរុបជា 10 និងមាន IN មួយក្នុងប្រវត្តិ។</p>
+  </section>
+  <section id="lesson-app-bar-titles">
+    <h2>ចំណងជើង AppBar</h2>
+    <p>ក្នុង <code>lib/utils/app_theme.dart</code>, <code>AppBarTheme.centerTitle</code> ដាក់ចំណងជើងចំកណ្ដាល ហើយ <code>titleTextStyle</code> កំណត់អក្សរដិត។ Dashboard កំណត់ <code>centerTitle: false</code> ក្នុង AppBar របស់វា ដើម្បីដាក់ Stock Management នៅខាងឆ្វេង។</p>
+  </section>
+</body>
+</html>
