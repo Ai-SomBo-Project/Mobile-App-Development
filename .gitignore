@@ -1,0 +1,5 @@
+# Keep the Flutter and Laravel apps in this repository.
+/*
+!/.gitignore
+!/stock_management/
+!/stock_management_backend/
